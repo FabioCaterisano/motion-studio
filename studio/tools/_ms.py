@@ -156,9 +156,41 @@ def status_lesen(ordner) -> dict:
     return json_lesen(Path(ordner) / 'STATUS.json', {}) or {}
 
 
+AUSLIEFERUNG_TIMEOUT_S = 600
+
+
+def auslieferung_pruefen(ordner: Path, st: dict) -> None:
+    """Gate before phase 'fertig' of an own folge: if the kanal's STATUS.json has 'auslieferung_pruefung' (argv list,
+    '{id}' is replaced by the folge id), that command must exit 0, otherwise SystemExit. Pilots and kanals without the
+    key are not checked. The command checks the channel's delivery (e.g. Drive final folder, handout live)."""
+    if st.get('art') in ('kanal', 'pilot') or not st.get('kanal'):
+        return
+    kst = status_lesen(arbeit() / 'kanaele' / str(st['kanal']))
+    befehl = kst.get('auslieferung_pruefung')
+    if not befehl:
+        return
+    if not isinstance(befehl, list) or not befehl or not all(isinstance(t, str) and t for t in befehl):
+        raise SystemExit(f'FEHLER: kanaele/{st["kanal"]}/STATUS.json auslieferung_pruefung muss eine Liste von Texten sein.')
+    argv = [os.path.expanduser(t.replace('{id}', ordner.name)) for t in befehl]
+    try:
+        r = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                           timeout=AUSLIEFERUNG_TIMEOUT_S, cwd=str(arbeit()))
+    except subprocess.TimeoutExpired:
+        raise SystemExit(f'FEHLER: Auslieferungsprüfung nach {AUSLIEFERUNG_TIMEOUT_S} s abgebrochen, Phase fertig nicht gesetzt.')
+    except OSError as e:
+        raise SystemExit(f'FEHLER: Auslieferungsprüfung startet nicht ({e}), Phase fertig nicht gesetzt.')
+    if r.returncode != 0:
+        rest = '\n'.join(((r.stdout or '') + '\n' + (r.stderr or '')).strip().splitlines()[-15:])
+        log(f'Auslieferung unvollständig (Exit {r.returncode}), fertig abgelehnt', ziel=ziel_name(ordner), art='fehler')
+        raise SystemExit(f'FEHLER: Auslieferung unvollständig (Exit {r.returncode}), Phase fertig nicht gesetzt.\n'
+                         f'Befehl: {" ".join(argv)}\n{rest}\n'
+                         f'Erst die Auslieferung laut kanaele/{st["kanal"]}/REGELN.md abschließen, dann erneut.')
+
+
 def status_setzen(ordner, phase: str | None = None, notiz: str | None = None, **felder) -> dict:
     """Setzt die Phase (setzt 'phase' und phasen[phase]) und beliebige Felder. Felder mit Wert None werden gelöscht
-    (z. B. fehler=None). Schreibt zusätzlich ein Ereignis ins Live-Log."""
+    (z. B. fehler=None). Schreibt zusätzlich ein Ereignis ins Live-Log. Phase 'fertig' einer eigenen Folge nur nach
+    bestandener Auslieferungsprüfung des Kanals (auslieferung_pruefen)."""
     ordner = Path(ordner)
     st = status_lesen(ordner)
     if not st:
@@ -167,6 +199,8 @@ def status_setzen(ordner, phase: str | None = None, notiz: str | None = None, **
     if phase:
         if phase not in erlaubt:
             raise SystemExit(f'FEHLER: Phase "{phase}" unbekannt. Erlaubt: {", ".join(erlaubt)}')
+        if phase == 'fertig':
+            auslieferung_pruefen(ordner, st)
         st['phase'] = phase
         st.setdefault('phasen', {})[phase] = {'zeit': jetzt(), 'notiz': notiz or ''}
     for k, v in felder.items():

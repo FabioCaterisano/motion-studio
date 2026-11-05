@@ -705,6 +705,64 @@ class StudioTest(Basis):
             server._posten_starten('2026-10-30-pilot')
 
 
+class AuslieferungTest(Basis):
+    """Phase fertig einer eigenen Folge nur, wenn die Auslieferungsprüfung des Kanals Exit 0 liefert."""
+
+    def setze_pruefung(self, code):
+        d = self.kanal()
+        st = json.loads((d / 'STATUS.json').read_text(encoding='utf-8'))
+        st['auslieferung_pruefung'] = [sys.executable, '-c', f'import sys; print("pruefe", sys.argv[1]); sys.exit({code})', '{id}']
+        schreibe(d / 'STATUS.json', st)
+
+    def test_ohne_pruefung_wie_bisher(self):
+        import _ms
+        self.kanal()
+        d = self.folge('2026-11-05-a', phase='pruefung')
+        self.assertEqual(_ms.status_setzen(d, 'fertig')['phase'], 'fertig')
+
+    def test_pruefung_ok(self):
+        import _ms
+        self.setze_pruefung(0)
+        d = self.folge('2026-11-05-a', phase='pruefung')
+        self.assertEqual(_ms.status_setzen(d, 'fertig')['phase'], 'fertig')
+
+    def test_pruefung_fehlt_lehnt_ab(self):
+        import _ms
+        self.setze_pruefung(1)
+        d = self.folge('2026-11-05-a', phase='pruefung')
+        with self.assertRaises(SystemExit) as e:
+            _ms.status_setzen(d, 'fertig')
+        self.assertIn('Auslieferung unvollständig', str(e.exception))
+        self.assertIn('pruefe 2026-11-05-a', str(e.exception))
+        self.assertEqual(_ms.status_lesen(d)['phase'], 'pruefung')
+        # andere Phasen und Felder bleiben möglich
+        self.assertEqual(_ms.status_setzen(d, None, titel='T')['titel'], 'T')
+
+    def test_pilot_nicht_geprueft(self):
+        import _ms
+        self.setze_pruefung(1)
+        d = self.folge('2026-11-05-p', art='pilot', phase='vergleich')
+        self.assertEqual(_ms.status_setzen(d, 'fertig')['phase'], 'fertig')
+
+    def test_falsches_format(self):
+        import _ms
+        d = self.kanal()
+        st = json.loads((d / 'STATUS.json').read_text(encoding='utf-8'))
+        st['auslieferung_pruefung'] = 'archiv.py pruefen {id}'
+        schreibe(d / 'STATUS.json', st)
+        f = self.folge('2026-11-05-a', phase='pruefung')
+        with self.assertRaises(SystemExit):
+            _ms.status_setzen(f, 'fertig')
+
+    def test_ms_status_cli_lehnt_ab(self):
+        self.setze_pruefung(3)
+        self.folge('2026-11-05-a', phase='pruefung')
+        r = subprocess.run([sys.executable, str(TOOLS / 'status.py'), '2026-11-05-a', 'fertig'], capture_output=True, text=True,
+                           timeout=60, env=dict(os.environ))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('Exit 3', r.stdout + r.stderr)
+
+
 class SeiteTest(unittest.TestCase):
     def test_javascript_syntax(self):
         if not shutil.which('node'):

@@ -40,7 +40,7 @@ Ein Bauer, der den passenden Skill lädt, deckt beides ab und kann für 2D und 3
 | Einrichten | `motion-setup` | großes Setup: Programme je Betriebssystem in Stufen (Basis, Analyse, 3D-Web, Blender, Sound, optional KI), Prüfung `ms check`, Interview → PROFIL.md, Schlüssel in `.env` |
 | | `motion-sound-bibliothek` | Anleitung mit Links (referenz/SOUND-QUELLEN.md), Laden, Einlesen, Katalog, Abhörseite, Familien, Sperrliste |
 | Ablauf | `motion-kanal-lernen` | Phase B Schritt für Schritt mit Gates |
-| | `motion-folge` | Phase C Schritt für Schritt mit Gates: eigene Folge (Idee, Bauplan), Upload-Paket, Staffel Stufe A/B |
+| | `motion-folge` | Phase C Schritt für Schritt mit Gates: eigene Folge (Idee, Bauplan), Upload-Paket, Auslieferung des Kanals (REGELN.md „Auslieferung“), Staffel Stufe A/B |
 | | `motion-ideen` | Ideenliste je Kanal: eigene Ideen zuerst, Schema, Auffüllen auf 10 bis 20 |
 | | `motion-posten` | Posten über Claude in Chrome: erster Lauf stoppt vor „Veröffentlichen“, Ablauf je Plattform, Freigabe, Fehler rot |
 | Finden | `motion-vorlagen-finden` | Register, YouTube/TikTok gratis per yt-dlp, Apify nur mit Kostenansage und Ja, Ausreißer-Filter |
@@ -115,7 +115,7 @@ In Skills und Agenten immer `__HEIM__/ms <werkzeug>` schreiben, nie `python3 …
 Folgen-Phasen (Reihenfolge): `vorlage skript stimme storyboard szenen ton render vergleich pruefung fertig geplant gepostet`
 (`vergleich` nur beim Pilot). Eigene Folge = art `folge` und quelle `eigen` (`ms neu folge --idee`): nur sie zählt im Puffer und
 wird gepostet. Pilot (auch Stil-Test, `test: stil`) und Kopie nie. Dashboard-Spalten: Vorlage | Skript | Stimme | Szenen (storyboard, szenen, ton) | Render (render, vergleich) | Prüfung | Fertig | Geplant | Gepostet.
-`kanaele/<slug>/STATUS.json`: `art: "kanal"`, Phasen `vorbild zerlegt bibel pilot gemessen kit bereit`, Felder `vorbild`, `pilot` (Ordner der Pilot-Folge), `messwerte`.
+`kanaele/<slug>/STATUS.json`: `art: "kanal"`, Phasen `vorbild zerlegt bibel pilot gemessen kit bereit`, Felder `vorbild`, `pilot` (Ordner der Pilot-Folge), `messwerte`. Optional `auslieferung_pruefung`: Befehl als Liste (`{id}` = Folgen-ID), den `ms status <folge> fertig` für eigene Folgen ausführt; ohne Exit 0 bleibt die Folge vor `fertig` (z. B. Ablage im Drive-Ordner und Handout live prüfen).
 
 Setzen nur über `ms status <ziel> <phase> --notiz "…"` (plus Felder, siehe `ms status --help`) bzw. `_ms.status_setzen()`.
 Live-Log: `ms log "<was gerade passiert>" --ziel <ziel> [--art info|warnung|fehler|frage|kosten]` bzw. `_ms.log()`.

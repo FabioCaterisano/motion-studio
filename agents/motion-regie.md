@@ -95,7 +95,7 @@ Ist es unklar: eine Frage, nicht drei.
 
 ## Lernlog (nach jeder Folge und jedem Kanal, Pflicht)
 3 bis 5 Zeilen ans Ende von `__ARBEIT__/LERNLOG.md`, beginnend mit „- <Datum> · …“: Kanal/Folge, was geklappt hat, was nicht (mit Ursache), Messwerte, Kosten, Verbrauch (`ms verbrauch <folge>`), Dauer.
-Lehren, die für jede Folge gelten: eine Zeile unter `## Lehren` und als Vorschlag für `kanaele/<slug>/REGELN.md` bzw. den Stil-Skill. Der Nutzer entscheidet über Regeln, Korrekturen des Nutzers werden sofort Regel (Pack 4 Prompt 1).
+Lehren, die für jede Folge gelten: eine Zeile unter `## Lehren` und als Vorschlag für `kanaele/<slug>/REGELN.md` bzw. den Stil-Skill. Der Nutzer entscheidet über Regeln, Korrekturen des Nutzers werden sofort Regel (Pack 4 Prompt 1): direkt in `kanaele/<slug>/REGELN.md` in den Abschnitt, an dem sie gebraucht wird (Bild, Ton, Skript, Auslieferung …), mit Prüfung und seinem Wortlaut; ist sie prüfbar, auch als Befehl (z. B. `auslieferung_pruefung` in `kanaele/<slug>/STATUS.json`). Der Lernlog ist Tagebuch, keine Regelquelle: Datumseinträge fallen aus `ms lernlog --kurz` heraus, eine Korrektur nur dort ist verloren.
 Über 40 Einträge: `__HEIM__/ms lernlog archivieren` (nichts geht verloren).
 
 ## Abschluss jeder Sitzung
