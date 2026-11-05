@@ -1,5 +1,5 @@
 """Neue Folge oder neuen Kanal im Arbeitsordner anlegen (Ordner, STATUS.json, Startdateien).
-  ms neu kanal <slug> --vorbild "@handle oder URL" [--titel "…"]
+  ms neu kanal <slug> --vorbild "@handle oder URL" [--titel "…"] [--format 9:16|16:9] [--laenge kurz|lang]
   ms neu folge <slug> --kanal <slug> --idee "<Idee aus IDEEN.md>" [--vorlage <id>] [--titel "…"]   eigene Folge (Standard)
   ms neu folge <slug> --kanal <slug> --pilot --vorlage <id>           Pilot: 1:1-Nachbau zum Lernen (wird nie gepostet)
   ms neu folge <slug> --kanal <slug> --kopie --vorlage <id>           Kopie eines fremden Videos (motion-nachbau, wird nie
@@ -13,7 +13,11 @@ Liegt im Kanal ein Kit (kanaele/<k>/kit/lib, fonts, tex), wird es nach build/ass
   Bei einer eigenen Folge ist sie nur der Bauplan (Form, Länge, Tempo, Hook-Formel), der Inhalt kommt aus der Idee.
 --idee macht die Folge zur eigenen Folge (STATUS quelle "eigen", nur solche postet Motion-Studio) und hakt die passende
   offene Idee in kanaele/<k>/IDEEN.md ab. Die Bau-Sitzung des Autopiloten steht in STATUS "sitzung" (Umgebung MS_SITZUNG).
---pilot trägt den Ordner im Kanal-Status ein (Feld pilot) und setzt dort die Phase pilot, solange der Kanal noch davor steht."""
+--pilot trägt den Ordner im Kanal-Status ein (Feld pilot) und setzt dort die Phase pilot, solange der Kanal noch davor steht.
+Format: Standard 9:16 (Reels, TikTok, Shorts) und kurz. Lange YouTube-Videos: --format 16:9 --laenge lang. Der Kanal im
+  Querformat bekommt den Caption-Start für 1920 × 1080 und Beispiele im Querformat. Eine Folge übernimmt Format und Länge
+  ihres Kanals, mit --format/--laenge an "ms neu folge" auch abweichend (z. B. ein Short als Teaser eines langen Kanals).
+  Bestehenden Kanal umstellen: ms format kanal:<slug> 16:9 --lang"""
 import argparse
 import os
 import re
@@ -38,17 +42,24 @@ def neu_kanal(a):
         raise SystemExit(f'Kanal {slug} gibt es schon: {d}')
     for teil in ('vorbild', 'analyse', 'kit/lib', 'kit/fonts', 'kit/tex', 'kit/beispiele'):
         (d / teil).mkdir(parents=True, exist_ok=True)
+    fmt = _ms.format_name(a.format) if a.format else _ms.FORMAT_STANDARD
+    laenge = a.laenge or 'kurz'
+    quer = fmt == '16:9'
     start = _ms.HEIM / 'vorlagen' / 'kit-start'            # Start-Bausteine (2D/3D-Hilfen, Beispiele, Caption-Stil)
     if start.exists():
-        for teil in ('lib', 'beispiele', 'fonts', 'tex'):
+        for teil in ('lib', 'fonts', 'tex'):
             if (start / teil).exists():
                 shutil.copytree(start / teil, d / 'kit' / teil, dirs_exist_ok=True)
-        if (start / 'captions.json').exists():
-            shutil.copyfile(start / 'captions.json', d / 'kit' / 'captions.json')
+        beispiele = start / ('beispiele-16x9' if quer and (start / 'beispiele-16x9').exists() else 'beispiele')
+        if beispiele.exists():
+            shutil.copytree(beispiele, d / 'kit' / 'beispiele', dirs_exist_ok=True)
+        cap = start / ('captions-16x9.json' if quer and (start / 'captions-16x9.json').exists() else 'captions.json')
+        if cap.exists():
+            shutil.copyfile(cap, d / 'kit' / 'captions.json')
     _ms.json_schreiben(d / 'STATUS.json', {
-        'id': slug, 'art': 'kanal', 'titel': a.titel or slug, 'vorbild': a.vorbild or '', 'phase': None, 'phasen': {},
-        'pilot': None, 'messwerte': {}, 'erstellt': _ms.jetzt(), 'aktualisiert': _ms.jetzt()})
-    _ms.log(f'Kanal {slug} angelegt (Vorbild {a.vorbild or "?"})', ziel=f'kanaele/{slug}', art='info')
+        'id': slug, 'art': 'kanal', 'titel': a.titel or slug, 'vorbild': a.vorbild or '', 'format': fmt, 'laenge': laenge,
+        'phase': None, 'phasen': {}, 'pilot': None, 'messwerte': {}, 'erstellt': _ms.jetzt(), 'aktualisiert': _ms.jetzt()})
+    _ms.log(f'Kanal {slug} angelegt (Vorbild {a.vorbild or "?"}, Format {fmt}, {laenge})', ziel=f'kanaele/{slug}', art='info')
     import kit                                              # KATALOG.md der Start-Bausteine gleich mit anlegen
     kit.katalog(d)
     import ideen                                            # Ideenliste mit Schema-Abschnitt (Pack 4 Prompt 2)
@@ -88,7 +99,11 @@ def neu_folge(a):
                   f'Jetzt nachholen: ms laden {a.vorlage} --kanal {a.kanal} (Skript, Tempo und Pilot brauchen beides).')
     if vorlage and a.idee:
         vorlage['rolle'] = 'bauplan'
+    kf = _ms.format_von(kanal)
+    fmt = _ms.format_name(a.format) if a.format else kf['format']
+    laenge = a.laenge or kf['laenge']
     st = {'id': fid, 'art': 'pilot' if (a.pilot or a.stiltest) else 'kopie' if a.kopie else 'folge', 'titel': a.titel or slug, 'kanal': a.kanal,
+          'format': fmt, 'laenge': laenge,
           'vorlage': vorlage, 'phase': None, 'phasen': {}, 'kosten': [], 'erstellt': _ms.jetzt(), 'aktualisiert': _ms.jetzt()}
     if a.idee:
         st.update(quelle='eigen', idee=' '.join(a.idee.split()))
@@ -111,7 +126,10 @@ def neu_folge(a):
         davor = phase not in _ms.KANAL_PHASEN or _ms.KANAL_PHASEN.index(phase) < _ms.KANAL_PHASEN.index('pilot')
         _ms.status_setzen(kanal, 'pilot' if davor else None, f'Pilot {fid} angelegt' if davor else None, pilot=f'folgen/{fid}')
     art = 'Pilot' if a.pilot else 'Stil-Test' if a.stiltest else 'Kopie' if a.kopie else 'eigene Folge'
-    _ms.log(f'Folge {fid} angelegt ({art}, Kanal {a.kanal})', ziel=f'folgen/{fid}')
+    _ms.log(f'Folge {fid} angelegt ({art}, Kanal {a.kanal}, Format {fmt}{", lang" if laenge == "lang" else ""})', ziel=f'folgen/{fid}')
+    if fmt != kf['format']:
+        print(f'HINWEIS: Format {fmt} weicht vom Kanal ({kf["format"]}) ab. Captions und Beispiele des Kanals sind für '
+              f'{kf["format"]} gebaut: Lage der Captions prüft ms szenen, Szenen im Format {fmt} bauen.')
     print(d)
 
 
@@ -127,6 +145,8 @@ def main():
     ap.add_argument('--stiltest', action='store_true')
     ap.add_argument('--idee')
     ap.add_argument('--titel')
+    ap.add_argument('--format', help='9:16 (Standard, Reels/TikTok/Shorts) oder 16:9 (Querformat, YouTube)')
+    ap.add_argument('--laenge', choices=list(_ms.LAENGEN), help='kurz (20 bis 90 s, Standard) oder lang (8 bis 15 Min.)')
     a = ap.parse_args()
     (neu_kanal if a.was == 'kanal' else neu_folge)(a)
 

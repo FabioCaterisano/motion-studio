@@ -44,6 +44,7 @@ Darunter: Bildwelt, Motiv, Farbtabelle (Element: #hex), Schrift, Kamera-Stil.
  {"id": "s2", "start": 4.14, "dur": 3.1, "track": 3, "art": "2d", "inhalt": "Zähler bis 1.000, Stempel REKORD"}]
 ```
 ids: Buchstabe zuerst, dann a-z 0-9 _ - (werden zu Dateinamen und CSS-ids). `inhalt` kurz, erscheint auf den Kontaktbögen.
+Lange Folge: jede Szene zusätzlich mit `"kapitel": <n>` (Kapitel aus SKRIPT.md), danach baut die Regie Kapitel für Kapitel (Skill motion-folge, „Format und lange Folgen“).
 Optional `"captions": false`: in dieser Szene keine Untertitel (Titelkarte, großer Text im Bild). Wörter, die dort beginnen, fallen weg, eine laufende Gruppe endet am Szenenstart. Captions ganz aus: `kit/captions.json` `"an": false`.
 **Gate:** `__HEIM__/ms szenen <folge> --check --plan` zeigt „Prüfung: OK“ (keine Lücke, Ende = Gesamtdauer). Fehlende Kompositionen sind hier noch erlaubt.
 
@@ -57,7 +58,7 @@ Optional `"captions": false`: in dieser Szene keine Untertitel (Titelkarte, gro�
 
 ```
 Du bist motion-bauer "<name>" für die Folge <folge-id>. Projekt: __ARBEIT__/folgen/<folge-id>/build/  Kanal: <k>
-Szenen: <s2 (2d), s4 (3d-web)>
+Szenen: <s2 (2d), s4 (3d-web)>   Bildgröße: <1080 × 1920 Hochformat | 1920 × 1080 Querformat> (ms format <folge-id>)
 Grenzen: Du fasst NUR build/compositions/<s2,s4>.html an, dazu neu: build/fertig_<name>.json, build/sfx_<name>.json,
   snapshots/<name>_*/, bei Blender build/assets/video/<id>.mp4 und blender/<id>/. Nie index.html, scenes.json, captions,
   andere Szenen, build/assets/lib oder das Kit des Kanals. Nichts löschen. Fehlt ein Baustein: in der Szene selbst bauen.

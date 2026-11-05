@@ -102,6 +102,7 @@ In Skills und Agenten immer `__HEIM__/ms <werkzeug>` schreiben, nie `python3 …
 `folgen/<id>/STATUS.json`:
 ```json
 {"id": "2026-10-20-slug", "art": "folge|pilot|kopie", "quelle": "eigen", "idee": "…", "titel": "…", "kanal": "slug",
+ "format": "9:16|16:9", "laenge": "kurz|lang",
  "vorlage": {"id": "…", "url": "…", "creator": "…", "views": 0, "rolle": "bauplan"},
  "sitzung": "ms-autobau-…", "stufe": "A-fertig", "test": "stil",
  "posts": {"instagram": {"zeit": "ISO", "ok": true, "link": "…"}, "tiktok": {"zeit": "ISO", "ok": false, "fehler": "…"}},
@@ -115,7 +116,8 @@ In Skills und Agenten immer `__HEIM__/ms <werkzeug>` schreiben, nie `python3 …
 Folgen-Phasen (Reihenfolge): `vorlage skript stimme storyboard szenen ton render vergleich pruefung fertig geplant gepostet`
 (`vergleich` nur beim Pilot). Eigene Folge = art `folge` und quelle `eigen` (`ms neu folge --idee`): nur sie zählt im Puffer und
 wird gepostet. Pilot (auch Stil-Test, `test: stil`) und Kopie nie. Dashboard-Spalten: Vorlage | Skript | Stimme | Szenen (storyboard, szenen, ton) | Render (render, vergleich) | Prüfung | Fertig | Geplant | Gepostet.
-`kanaele/<slug>/STATUS.json`: `art: "kanal"`, Phasen `vorbild zerlegt bibel pilot gemessen kit bereit`, Felder `vorbild`, `pilot` (Ordner der Pilot-Folge), `messwerte`.
+`kanaele/<slug>/STATUS.json`: `art: "kanal"`, Phasen `vorbild zerlegt bibel pilot gemessen kit bereit`, Felder `vorbild`, `pilot` (Ordner der Pilot-Folge), `messwerte`, `format` und `laenge`.
+**Format (seit 05.11.2026):** `format` "9:16" (1080 × 1920, Standard) oder "16:9" (1920 × 1080), `laenge` "kurz" (Standard) oder "lang". Fehlt das Feld, gilt 9:16 kurz (alle älteren Kanäle und Folgen). Eine Folge übernimmt beides beim Anlegen von ihrem Kanal. Eine Quelle: `_ms.format_von(ordner)`. Danach richten sich `ms szenen` (index.html, Captions, Platzhalter, im Querformat zusätzlich `window.MS_FORMAT` für das Kit), Caption-Standard (`_bau.caption_stil`), Kontaktbögen (`ms render`, `ms snap`), `ms blender render` und `kit/lib/ms3d.js`. Umstellen: `ms format`.
 
 Setzen nur über `ms status <ziel> <phase> --notiz "…"` (plus Felder, siehe `ms status --help`) bzw. `_ms.status_setzen()`.
 Live-Log: `ms log "<was gerade passiert>" --ziel <ziel> [--art info|warnung|fehler|frage|kosten]` bzw. `_ms.log()`.

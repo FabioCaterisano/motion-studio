@@ -21,7 +21,7 @@ Du kannst sie jederzeit selbst ändern. Leere Felder heißen: noch nicht entschi
 - Zielgruppe:
 - Sprache der Videos:
 - Plattformen: (Instagram Reels / TikTok / YouTube Shorts)
-- Format: (9:16, Länge in Sekunden)
+- Format: (9:16 Short-Form, 20 bis 90 s | 16:9 lange YouTube-Videos, 8 bis 15 Min.)
 - Vorbild-Kanäle: (Handle oder Link, und was dir daran gefällt)
 - Eigener Kanal: (deine Handles; deine Top-Videos sind die erste Ideen-Quelle)
 - Eigener Twist: (was bei dir anders sein soll als beim Vorbild)

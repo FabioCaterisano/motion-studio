@@ -177,6 +177,13 @@ def _beispiele(pilot: Path | None, szenen: list[dict]) -> list[str]:
             f'(Bogen `{rel}/out/{qa_name}/{s["id"]}.jpg`) | {AUSFUELLEN}: was die Szene zeigt und welcher Szenentyp |' for s in szenen]
 
 
+def _fmt_zeile(kdir) -> str:
+    f = _ms.format_von(kdir)
+    art = 'Querformat 16:9' if f['quer'] else 'Hochformat 9:16'
+    lang = ', lange Folgen (8 bis 15 Min., in Kapiteln gebaut)' if f['laenge'] == 'lang' else ''
+    return f"{f['breite']} × {f['hoehe']} ({art}{lang})"
+
+
 def anlegen(kanal: str, neu: bool = False) -> Path:
     kdir = kanal_ordner(kanal)
     ziel = pfad(kanal)
@@ -211,7 +218,7 @@ Grundlage: `BIBEL.md`, `REGELN.md`, `kit/KATALOG.md`, `SKRIPT-BAUKASTEN.md` im K
 
 ## Grundlagen in Zahlen
 
-- Format 1080 × 1920, 30 Bilder/s. Wichtiges oberhalb der Caption-Zone.
+- Format {_fmt_zeile(kdir)}, 30 Bilder/s. Wichtiges oberhalb der Caption-Zone.
 {chr(10).join(_szenen_zahlen(szenen))}
 {chr(10).join(zahlen_a)}
 - {AUSFUELLEN}: Sprechtempo in Wörtern/s und Länge einer Folge in s (aus SKRIPT-BAUKASTEN.md bzw. ton-rezept.json)

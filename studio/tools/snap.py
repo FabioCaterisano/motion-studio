@@ -59,9 +59,26 @@ def szene_von(szenen, t):
     return max(kand, key=lambda s: s['track']) if kand else None
 
 
+def verhaeltnis(pfade) -> float:
+    """Höhe/Breite des ersten lesbaren Bildes (Querformat < 1). Ohne Bild: Hochformat 1920/1080."""
+    from PIL import Image
+    for p in pfade:
+        if not p:
+            continue
+        try:
+            with Image.open(p) as im:
+                return im.height / im.width
+        except OSError:
+            continue
+    return 1920 / 1080
+
+
 def bogen(bilder: list[tuple[float, Path]], ziel: Path, szenen, titel: str, spalten=6, breite=270) -> Path:
     from PIL import Image, ImageDraw
-    hoehe = round(breite * 1920 / 1080)
+    v = verhaeltnis([p for _, p in bilder])
+    if v < 1:                                       # Querformat: breitere Kacheln
+        breite = max(breite, 400)
+    hoehe = round(breite * v)
     zeilen = (len(bilder) + spalten - 1) // spalten
     kopf = 34
     b = Image.new('RGB', (spalten * breite, kopf + zeilen * (hoehe + 40)), (20, 20, 20))
@@ -90,7 +107,10 @@ PRO_PAARBOGEN = 18
 def paarbogen(paare: list[tuple[float, Path | None, Path]], ziel: Path, szenen, titel: str, spalten=3, breite=240) -> Path:
     """paare = [(t, original_png | None, nachbau_png)] -> je Kachel Original links | Nachbau rechts, Zeit global und lokal."""
     from PIL import Image, ImageDraw
-    hoehe = round(breite * 1920 / 1080)
+    v = verhaeltnis([p for _, _, p in paare])
+    if v < 1:                                       # Querformat: breitere Kacheln
+        breite = max(breite, 384)
+    hoehe = round(breite * v)
     kw, kopf_k = 2 * breite + 4, 40
     zeilen = (len(paare) + spalten - 1) // spalten
     kopf = 34

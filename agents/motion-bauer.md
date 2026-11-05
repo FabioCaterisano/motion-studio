@@ -32,6 +32,7 @@ Niemand beantwortet Fragen, während du baust, und du wartest nie auf eine Antwo
 2. **Skill je Szene laden** (Skill-Tool): Art `2d` → **motion-szene-2d**, `3d-web` → **motion-szene-3d-web**, `blender` → **motion-szene-blender**. Halte dich an Gerüst, Regeln und Prüfung des Skills.
 3. **Live-Log** bei jedem Schritt: `__HEIM__/ms log "s3: Stempel-Treffer gebaut, prüfe Raster" --ziel <folge-id> --wer motion-bauer`.
 4. **Bauen**, Szene für Szene. Zeiten lokal (= global − Szenenstart), jede Aktion auf ihrem Wort, ein Wow-Moment, Farben genau wie im Brief.
+   Bildgröße wie im Brief (`__HEIM__/ms format <folge-id>`): Hochformat 1080 × 1920 oder Querformat 1920 × 1080. Wurzel-Element `data-width`/`data-height`, Canvas und SVG-viewBox in genau dieser Größe, Layout für dieses Format (quer: Inhalt breit verteilen, Untertitel-Zone unten frei).
 5. **Selbst prüfen**, bevor du fertig meldest:
    - `__HEIM__/ms szenen <folge-id> --check --lint --nur <deine ids>`: keine FEHLER zu deinen Szenen (auch kein „noch nicht gebaut“), lint 0 Fehler.
    - `__HEIM__/ms snap <folge-id> --szene <id> --raster 0.25 --name <name>_<id>` und die Kernaktionen mit `--lokal`. Jeden Kontaktbogen mit dem Read-Tool ansehen, Prüfliste aus dem Skill und die Abnahme-Kriterien des Stil-Skills abarbeiten, korrigieren. **Höchstens zwei Raster-Runden je Szene**, danach nur noch die geänderte Stelle (`--lokal <t> --detail`). Der vorige Bogen liegt zum Vergleich in `snapshots/<name>_<id>/_ueberholt/`.

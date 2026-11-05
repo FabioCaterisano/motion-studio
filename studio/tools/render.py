@@ -97,15 +97,26 @@ def schwarz_scan(video: Path, szenen: list[dict], fps: float) -> list[dict]:
 
 
 def uebersicht(video: Path, ziel: Path, dauer_video: float, spalten=8, breite=150) -> Path:
-    """Ein Bild pro Sekunde über die ganze Folge: für den schnellen Blick der Regie (statt aller Szenenbögen)."""
-    zeiten = [round(t + 0.5, 2) for t in range(int(max(1, dauer_video)))]
-    return _ms.kontaktbogen(video, zeiten, ziel, spalten=spalten, breite=breite, titel=f'{video.name}: 1 Bild pro Sekunde')
+    """Ein Bild pro Sekunde über die ganze Folge: für den schnellen Blick der Regie (statt aller Szenenbögen).
+    Querformat: breitere Kacheln. Lange Folgen (über 4 Min.): höchstens 240 Bilder, gleichmäßig verteilt."""
+    info = _ms.probe(video)
+    if info['breite'] > info['hoehe']:
+        breite = max(breite, 240)
+    schritt = max(1.0, dauer_video / 240)
+    n = max(1, int(dauer_video / schritt))
+    zeiten = [round(i * schritt + 0.5, 2) for i in range(n)]
+    titel = f'{video.name}: 1 Bild pro Sekunde' if schritt == 1.0 else f'{video.name}: 1 Bild alle {schritt:.1f} s'
+    return _ms.kontaktbogen(video, zeiten, ziel, spalten=spalten, breite=breite, titel=titel)
 
 
 def bogen_szene(video: Path, s: dict, ziel: Path, dauer_video: float, spalten=10, breite=216, fps=5) -> Path:
-    """Kontaktbogen einer Szene (5 Bilder/s, mit --dicht 10), Bilder gestreamt (nie das ganze Video im RAM)."""
+    """Kontaktbogen einer Szene (5 Bilder/s, mit --dicht 10), Bilder gestreamt (nie das ganze Video im RAM).
+    Seitenverhältnis wie das Video (Querformat: 6 breite Kacheln pro Zeile)."""
     from PIL import Image, ImageDraw
-    hoehe = round(breite * 1920 / 1080)
+    info = _ms.probe(video)
+    if info['breite'] > info['hoehe']:
+        spalten, breite = 6, 384
+    hoehe = round(breite * info['hoehe'] / info['breite'])
     von, bis = s['start'], min(s['start'] + s['dur'], dauer_video)
     bilder = [(t, Image.fromarray(b)) for t, b in _ms.frames(video, fps=fps, groesse=(breite, hoehe), start=von, ende=bis)]
     if not bilder:
@@ -213,7 +224,8 @@ def main():
     ueber = uebersicht(video, qa / 'uebersicht.jpg', info['dauer'])
     from PIL import Image
     t_v = min(1.0, info['dauer'] / 2)
-    Image.fromarray(_ms.frame_bei(video, t_v, (540, 960))).save(out / f'{a.name}.jpg', quality=88)
+    vorschau = (960, 540) if info['breite'] > info['hoehe'] else (540, 960)
+    Image.fromarray(_ms.frame_bei(video, t_v, vorschau)).save(out / f'{a.name}.jpg', quality=88)
 
     ergebnis = {'video': f'out/{a.name}.mp4', 'qualitaet': a.qualitaet, 'dauer': info['dauer'], 'bilder': n_ist,
                 'bilder_soll': n_soll, 'lufs': lautheit, 'schwarz_treffer': treffer,

@@ -7,7 +7,7 @@
 
    const tl = ms3dSzene({
      id: "s2", dauer: 2.5,                       // = data-composition-id und data-duration der Szene
-     canvas: "s2-canvas",                        // id des <canvas width="1080" height="1920">
+     canvas: "s2-canvas",                        // id des <canvas width="1080" height="1920"> (quer: 1920 × 1080)
      hintergrund: "#14181f", fov: 40, toon: true, // toon: alle Standard-Materialien als Cel-Shading
      schriften: ["900 100px Montserrat"],         // vor dem Aufbau laden (für Text-Texturen)
      aufbau: async (M, m) => { ... return welt; },   // einmal: Set, Licht, Requisiten. M = ms3d-Modul, m = motor

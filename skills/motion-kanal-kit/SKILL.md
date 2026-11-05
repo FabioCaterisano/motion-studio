@@ -40,7 +40,7 @@ Alle Felder (fehlt eins, gilt der Standard; Felder, die mit `_` beginnen, sind K
 | `schrift` | `"Montserrat"` | eingebaut und offline: Montserrat, Oswald, League Gothic (nur 400), Archivo Black (nur 400), Space Mono, IBM Plex Mono, JetBrains Mono |
 | `schrift_datei` | `null` | eigene Schrift: `"fonts/<datei>.ttf"` (Datei in `kit/fonts/`, landet in `build/assets/fonts/`), ersetzt dann `schrift` |
 | `gewicht` | `900` | 100 bis 900 (die Schrift muss das Gewicht haben) |
-| `groesse` | `74` | Schriftgröße in px bei 1080 Breite |
+| `groesse` | `74` (quer `62`) | Schriftgröße in px (Hochformat 1080 breit, Querformat 1920 breit) |
 | `versalien` | `true` | `true` = alles groß, `false` = wie geschrieben |
 | `farbe` | `"#ffffff"` | Textfarbe (CSS-Farbe) |
 | `kontur` | `"#000000"` | Konturfarbe außen, `null` = ohne |
@@ -50,7 +50,7 @@ Alle Felder (fehlt eins, gilt der Standard; Felder, die mit `_` beginnen, sind K
 | `hintergrund_radius` | `14` | px Eckenradius des Kastens |
 | `innenabstand` | `"8px 20px 10px"` | CSS `padding` des Kastens |
 | `hervorhebung` | `{"farbe": "#ffd23f", "hintergrund": null, "skala": 1.08}` | aktuelles Wort: Farbe, eigener Kasten, Größe (1 = gleich groß) |
-| `y` | `1470` | Oberkante der Caption-Zeile in px (Bild 1920 hoch). Wichtiges im Bild bleibt oberhalb von y − 125 |
+| `y` | `1470` (quer `880`) | Oberkante der Caption-Zeile in px (Bild 1920 hoch, quer 1080 hoch). Wichtiges im Bild bleibt oberhalb von y − 125 (quer y − 80). Liegt y außerhalb des Bildes, nimmt `ms szenen` die Lage des Standards und meldet es |
 | `seitenrand` | `70` | px links und rechts |
 | `zeilenabstand` | `1.08` | CSS `line-height` |
 | `wortabstand` | `18` | px zwischen den Wörtern |

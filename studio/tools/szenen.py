@@ -161,7 +161,7 @@ def anzeige(wort: str, stil: dict) -> str:
     return w.upper() if stil.get('versalien') else w
 
 
-def captions_html(gruppen: list[dict], stil: dict, dauer: float) -> str:
+def captions_html(gruppen: list[dict], stil: dict, dauer: float, breite: int = 1080, hoehe: int = 1920) -> str:
     hv = stil.get('hervorhebung') or {}
     font_face = ''
     familie = f"'{stil['schrift']}'"
@@ -190,7 +190,7 @@ def captions_html(gruppen: list[dict], stil: dict, dauer: float) -> str:
     transform-origin: 50% 70%; opacity: 0; {kontur} {kasten} }}
   .msc-w.an {{ color: {hv.get('farbe') or stil['farbe']}; {hv_kasten} }}
 </style>
-<div id="captions-root" data-composition-id="captions" data-width="1080" data-height="1920" data-duration="{dauer:.2f}"></div>
+<div id="captions-root" data-composition-id="captions" data-width="{breite}" data-height="{hoehe}" data-duration="{dauer:.2f}"></div>
 <script>
 (function () {{
   // Erzeugt von "ms szenen": Gruppen [{{s, e, w: [[wort, start], …]}}]. Nicht von Hand ändern, neu erzeugen.
@@ -232,18 +232,19 @@ def captions_html(gruppen: list[dict], stil: dict, dauer: float) -> str:
 PLATZHALTER = 'data-platzhalter="1"'
 
 
-def platzhalter_html(sid: str, dur: float) -> str:
+def platzhalter_html(sid: str, dur: float, breite: int = 1080, hoehe: int = 1920) -> str:
     """Neutrale Komposition mit der richtigen Dauer. Grau, mit Szenen-id, damit sie in Snapshots auffällt."""
+    oben = round(hoehe * 880 / 1920)
     return f'''<!doctype html>
 <!-- Platzhalter von "ms szenen": compositions/{sid}.html fehlte. Der Bauer ersetzt diese Datei komplett
      (erst mit Read öffnen, dann mit Write neu schreiben, ohne data-platzhalter). -->
 <html><head><meta charset="UTF-8" /></head><body><template>
 <style>
   #{sid}-root {{ position: absolute; inset: 0; overflow: hidden; background: #2b2b30; }}
-  #{sid}-hinweis {{ position: absolute; left: 0; right: 0; top: 880px; text-align: center; color: #8d8d96;
+  #{sid}-hinweis {{ position: absolute; left: 0; right: 0; top: {oben}px; text-align: center; color: #8d8d96;
     font-family: "Montserrat"; font-weight: 700; font-size: 56px; }}
 </style>
-<div id="{sid}-root" data-composition-id="{sid}" {PLATZHALTER} data-width="1080" data-height="1920" data-duration="{dur:.3f}">
+<div id="{sid}-root" data-composition-id="{sid}" {PLATZHALTER} data-width="{breite}" data-height="{hoehe}" data-duration="{dur:.3f}">
   <div id="{sid}-hinweis">{sid} · noch nicht gebaut</div>
 </div>
 <script>
@@ -261,22 +262,22 @@ def ist_platzhalter(text: str) -> bool:
     return PLATZHALTER in text
 
 
-def platzhalter_anlegen(build: Path, szenen: list[dict]) -> tuple[list[str], list[str]]:
+def platzhalter_anlegen(build: Path, szenen: list[dict], breite: int = 1080, hoehe: int = 1920) -> tuple[list[str], list[str]]:
     """Legt fehlende Kompositionen als Platzhalter an. Ein eigener, unveränderter Platzhalter bekommt bei geänderter
     Dauer die neue Dauer. Alles andere wird nie angefasst. Gibt (angelegt, angepasst) als Listen von ids zurück."""
     angelegt, angepasst = [], []
     for s in szenen:
         f = build / 'compositions' / f"{s['id']}.html"
         if not f.exists():
-            f.write_text(platzhalter_html(s['id'], s['dur']), encoding='utf-8')
+            f.write_text(platzhalter_html(s['id'], s['dur'], breite, hoehe), encoding='utf-8')
             angelegt.append(s['id'])
             continue
         text = f.read_text(encoding='utf-8', errors='replace')
         if not ist_platzhalter(text):
             continue
         alt = wurzel_dauer(text, s['id'])
-        if alt is not None and abs(alt - s['dur']) > 0.0005 and text == platzhalter_html(s['id'], alt):
-            f.write_text(platzhalter_html(s['id'], s['dur']), encoding='utf-8')
+        if alt is not None and abs(alt - s['dur']) > 0.0005 and text == platzhalter_html(s['id'], alt, breite, hoehe):
+            f.write_text(platzhalter_html(s['id'], s['dur'], breite, hoehe), encoding='utf-8')
             angepasst.append(s['id'])
     return angelegt, angepasst
 
@@ -305,8 +306,11 @@ def importmap(build: Path) -> str:
 
 
 def index_html(szenen: list[dict], dauer: float, ton_rel: str | None, libs: list[str], imap: str,
-               captions: bool, auslauf: float = _bau.AUSLAUF) -> str:
+               captions: bool, auslauf: float = _bau.AUSLAUF, breite: int = 1080, hoehe: int = 1920) -> str:
     kopf_libs = '\n'.join(f'    <script src="{l}"></script>' for l in libs)
+    # Querformat: Kit-Bibliotheken (ms3d.js) lesen Breite und Höhe aus window.MS_FORMAT. Hochkant bleibt wie bisher.
+    fmt = '' if (breite, hoehe) == (1080, 1920) else \
+        f'    <script>window.MS_FORMAT = {{ breite: {breite}, hoehe: {hoehe} }};</script>\n'
     zeilen = []
     if ton_rel:
         zeilen.append(f'      <audio id="ms-ton" src="{ton_rel}" data-start="0" data-duration="{dauer:.2f}" '
@@ -315,31 +319,31 @@ def index_html(szenen: list[dict], dauer: float, ton_rel: str | None, libs: list
         zeilen.append(
             f'      <div id="{s["id"]}" data-composition-id="{s["id"]}" data-composition-src="compositions/{s["id"]}.html" '
             f'data-start="{s["start"]:.3f}" data-duration="{s["dur"]:.3f}" data-track-index="{int(s["track"])}" '
-            f'data-width="1080" data-height="1920" style="position:absolute;inset:0;z-index:{int(s["track"])}"></div>')
+            f'data-width="{breite}" data-height="{hoehe}" style="position:absolute;inset:0;z-index:{int(s["track"])}"></div>')
     if captions:
         zeilen.append(
             f'      <div id="captions" data-track-kind="captions" data-composition-id="captions" '
             f'data-composition-src="compositions/captions.html" data-start="0" data-duration="{dauer:.2f}" '
-            f'data-track-index="10" data-width="1080" data-height="1920" style="position:absolute;inset:0;z-index:10"></div>')
+            f'data-track-index="10" data-width="{breite}" data-height="{hoehe}" style="position:absolute;inset:0;z-index:10"></div>')
     inhalt = '\n'.join(zeilen)
     return f'''<!doctype html>
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1080, height=1920" />
+    <meta name="viewport" content="width={breite}, height={hoehe}" />
     <!-- Erzeugt von "ms szenen" aus build/scenes.json. Nicht von Hand ändern: Änderungen in scenes.json, dann neu erzeugen. -->
     <!-- {_bau.AUSLAUF_MARKE} {auslauf:.3f} -->
-    <script type="importmap">{imap}</script>
+{fmt}    <script type="importmap">{imap}</script>
     <script src="{GSAP}"></script>
 {kopf_libs}
     <style>
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-      html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }}
+      html, body {{ margin: 0; width: {breite}px; height: {hoehe}px; overflow: hidden; background: #000; }}
       #root {{ position: relative; width: 100%; height: 100%; overflow: hidden; }}
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="{dauer:.2f}" data-fps="30" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{dauer:.2f}" data-fps="30" data-width="{breite}" data-height="{hoehe}">
 {inhalt}
     </div>
     <script>
@@ -462,6 +466,7 @@ def main():
     auslauf = _bau.AUSLAUF if auslauf is None else auslauf
     dauer, quelle = _bau.gesamtdauer(fo, auslauf, szenen)
     stil = _bau.caption_stil(fo)
+    breite, hoehe = _bau.groesse(fo)
     captions = bool(stil.get('an', True)) and not a.ohne_captions
     gruppen, cap_info = None, None
     if captions:
@@ -492,18 +497,21 @@ def main():
                 ton_rel = f'assets/audio/{ziel.name}'
         if not (build / 'hyperframes.json').exists():
             _ms.json_schreiben(build / 'hyperframes.json', HF_JSON)
-        angelegt, angepasst = platzhalter_anlegen(build, szenen)
+        angelegt, angepasst = platzhalter_anlegen(build, szenen, breite, hoehe)
         if angelegt:
             print(f'Platzhalter angelegt (noch nicht gebaut): {", ".join(angelegt)}')
         if angepasst:
             print(f'Platzhalter an neue Dauer angepasst: {", ".join(angepasst)}')
         (build / 'index.html').write_text(index_html(szenen, dauer, ton_rel, globale_libs(build), importmap(build),
-                                                     bool(captions and gruppen), auslauf), encoding='utf-8')
+                                                     bool(captions and gruppen), auslauf, breite, hoehe), encoding='utf-8')
         if captions and gruppen:
-            (build / 'compositions' / 'captions.html').write_text(captions_html(gruppen, stil, dauer), encoding='utf-8')
+            (build / 'compositions' / 'captions.html').write_text(captions_html(gruppen, stil, dauer, breite, hoehe), encoding='utf-8')
             _ms.json_schreiben(build / 'captions_gruppen.json', gruppen)
         print(f'index.html geschrieben: {len(szenen)} Szenen, Gesamtdauer {dauer:.2f} s ({quelle}), '
               f'Ton {ton_rel or "keiner"}, Captions {len(gruppen) if (captions and gruppen) else 0} Gruppen')
+    if captions and stil.get('_korrigiert'):
+        print(f'Captions: Lage aus kit/captions.json liegt außerhalb des Bildes ({breite}×{hoehe}), nehme Lage und Größe '
+              f'des Standards für {"Querformat" if breite > hoehe else "Hochformat"} (ms format zeigt, wie der Kanal eingestellt ist)')
     if cap_info:
         teile = [f'{n} Wörter in {sid} ausgeblendet ("captions": false)' for sid, n in cap_info['aus'].items()]
         if cap_info['gekappt_ende']:

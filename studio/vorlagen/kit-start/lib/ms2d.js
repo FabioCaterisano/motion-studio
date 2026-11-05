@@ -1,7 +1,7 @@
 /* ms-global  ms2d.js: Start-Bibliothek für 2D-Szenen (HyperFrames + GSAP). Globales Objekt `MS2D`.
    "ms szenen" bindet Dateien mit "ms-global" in der ersten Zeile automatisch im Kopf von index.html ein.
    Alles ist seek-sicher: keine Uhr, kein Math.random, alle Bewegung liegt auf der pausierten GSAP-Timeline der Szene.
-   Koordinaten: Bild 1080 × 1920 px. Zeiten: lokale Sekunden der Szene (0 = Szenenstart).
+   Koordinaten: Bild 1080 × 1920 px (Kanal im Querformat 16:9: 1920 × 1080 px, steht in window.MS_FORMAT). Zeiten: lokale Sekunden der Szene (0 = Szenenstart).
 
    Inhalt (Kurzfassung, Details an jeder Funktion)
      rng(seed)                         seek-sicherer Zufall (mulberry32), Zahlen 0..1

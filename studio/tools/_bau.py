@@ -6,7 +6,8 @@ Folge und Projekt
   stimme_finden(folge) / ton_finden(folge) -> Path | None
   gesamtdauer(folge, auslauf) -> (sekunden, quelle)
   kanal_ordner(folge) -> kanaele/<k> | None
-  caption_stil(folge) -> dict (Standard + kit/captions.json des Kanals)
+  groesse(folge) -> (breite, hoehe) in px aus dem Format (9:16 = 1080×1920, 16:9 = 1920×1080)
+  caption_stil(folge) -> dict (Standard des Formats + kit/captions.json des Kanals)
 HyperFrames
   hf(args, cwd) -> CompletedProcess   (npx --yes hyperframes@<version>, Version aus config.json "hyperframes")
   lint(build) -> (fehler, warnungen, text)
@@ -57,6 +58,9 @@ CAPTION_STANDARD = {
     'animation': 'pop',         # pop | auf | keine
     'satzzeichen_weg': '.,;:',  # diese Zeichen am Wortende nicht anzeigen
 }
+# Querformat 16:9 (1920 × 1080): Untertitel unten, breiter, mehr Wörter pro Gruppe
+CAPTION_QUER = {'groesse': 62, 'kontur_breite': 10, 'y': 880, 'seitenrand': 280, 'max_woerter': 5, 'max_zeichen': 34}
+CAPTION_GEOMETRIE = ('groesse', 'kontur_breite', 'y', 'seitenrand', 'max_woerter', 'max_zeichen')
 
 
 def folge(ziel) -> Path:
@@ -135,8 +139,23 @@ def kanal_ordner(fo: Path) -> Path | None:
     return d if d.exists() else None
 
 
-def caption_stil(fo: Path) -> dict:
+def groesse(fo) -> tuple[int, int]:
+    f = _ms.format_von(fo)
+    return f['breite'], f['hoehe']
+
+
+def caption_standard(quer: bool) -> dict:
     stil = json.loads(json.dumps(CAPTION_STANDARD))
+    if quer:
+        stil.update(CAPTION_QUER)
+    return stil
+
+
+def caption_stil(fo: Path) -> dict:
+    """Standard des Formats + kit/captions.json des Kanals. Liegt die Caption-Zeile außerhalb des Bildes (z. B. eine
+    Hochkant-Datei y 1470 im Querformat), gilt für Lage und Größe der Standard des Formats ('_korrigiert': True)."""
+    breite, hoehe = groesse(fo)
+    stil = caption_standard(breite > hoehe)
     k = kanal_ordner(fo)
     eigen = _ms.json_lesen(k / 'kit' / 'captions.json', {}) if k else {}
     for key, wert in (eigen or {}).items():
@@ -146,6 +165,15 @@ def caption_stil(fo: Path) -> dict:
             stil[key].update(wert)
         else:
             stil[key] = wert
+    try:
+        ausserhalb = float(stil['y']) < 0 or float(stil['y']) + float(stil['groesse']) > hoehe - 20
+    except (TypeError, ValueError):
+        ausserhalb = True
+    if ausserhalb:
+        std = caption_standard(breite > hoehe)
+        for key in CAPTION_GEOMETRIE:
+            stil[key] = std[key]
+        stil['_korrigiert'] = True
     return stil
 
 

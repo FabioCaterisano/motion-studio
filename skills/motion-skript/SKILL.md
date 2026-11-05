@@ -9,6 +9,7 @@ Zwei Modi (Sebastian 30.10.2026, Pack 3 Prompt 2):
 - **Eigene Folge (Standard, motion-folge):** Der Inhalt ist neu. Er kommt aus der Idee der Folge (STATUS `idee`, Ideenliste), der Nische, Zielgruppe und dem Twist aus PROFIL.md. Die Vorlage (STATUS `vorlage`, Rolle `bauplan`) ist nur der Bauplan: Form, Länge, Tempo, Aufbau und die Hook-FORMEL. Kein Satz, kein Beispiel, keine Geschichte aus der Vorlage.
 - **Übertragung (nur Kopie, Skill motion-nachbau, STATUS art `kopie`):** Vorlage Satz für Satz in die Kanalsprache. Eine Kopie wird nie automatisch gepostet.
 
+Lange Folge (`ms format <folge>` zeigt „lang“): Aufbau in Kapiteln wie im Skill motion-folge (Hook 20 bis 30 s, 5 bis 10 Kapitel à 60 bis 120 s, Schluss mit CTA, rund 150 Wörter pro Minute). Kapitel als `## Kapitel n: …` in SKRIPT.md, die Wortzahl gilt fürs ganze Video (±15 % zum Bauplan).
 Eingang: `__ARBEIT__/PROFIL.md` (Sprache, Ton, Zielgruppe, Anrede, Nische, Twist), `kanaele/<k>/SKRIPT-BAUKASTEN.md` (Hook-Formeln, Aufbau, CTA-Muster), Stil-Skill `__ARBEIT__/.claude/skills/stil-<k>/SKILL.md` (Länge, Tempo), Transkript des Bauplans (`STATUS.json` Feld `vorlage.transkript`, sonst `__ARBEIT__/vorlagen/transkripte/<id>.json`), `kanaele/<k>/AUSSPRACHE.json`.
 Ausgang: `folgen/<id>/SKRIPT.md` und `folgen/<id>/voice/script.json`. Danach `__HEIM__/ms status <folge> skript --notiz "<n> Wörter, Hook: <erste Wörter>"`.
 

@@ -6,6 +6,8 @@ Optionen:
   --ocr-fps 2             Bilder pro Sekunde für Texterkennung, Palette und Typ (höchstens 240 Bilder)
   --sprachen de-DE,en-US  OCR-Sprachen (Standard: automatisch)
   --ohne-ocr  --ohne-boegen
+  --von 0 --bis 120       nur diesen Ausschnitt zerlegen (lange YouTube-Vorbilder: 2 bis 3 Ausschnitte à 60 bis 120 s,
+                          z. B. Anfang mit Hook, Mitte, Ende). Ergebnis in <analyse>_<von>-<bis>s/, Zeiten ab Ausschnittbeginn
 Beispiele:
   ms zerlegen yt-abc123xyz00 --kanal mein-kanal     -> kanaele/mein-kanal/analyse/yt-abc123xyz00/
   ms zerlegen ~/Downloads/vorbild.mp4           -> ~/Downloads/vorbild-analyse/
@@ -1273,6 +1275,23 @@ def zerlegen(video, vid, ordner, a, eintrag=None):
     return analyse
 
 
+def ausschnitt(video: Path, ordner: Path, von, bis):
+    """Schneidet einen Ausschnitt (neu kodiert, bildgenau) nach <ordner>_<von>-<bis>s/ausschnitt.mp4."""
+    info = _ms.probe(video)
+    von = max(0.0, float(von or 0.0))
+    bis = min(float(bis) if bis is not None else info['dauer'], info['dauer'])
+    if bis - von < 3:
+        raise SystemExit(f'FEHLER: Ausschnitt {von:.0f} bis {bis:.0f} s ist zu kurz (Video {info["dauer"]:.0f} s).')
+    ordner = Path(ordner).with_name(f'{Path(ordner).name}_{von:.0f}-{bis:.0f}s')
+    ordner.mkdir(parents=True, exist_ok=True)
+    ziel = ordner / 'ausschnitt.mp4'
+    if not ziel.exists():
+        _ms.befehl(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{von:.3f}', '-to', f'{bis:.3f}', '-i', str(video),
+                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', '-c:a', 'aac', str(ziel)])
+    print(f'Ausschnitt {von:.0f} bis {bis:.0f} s: {ziel}')
+    return ziel, ordner
+
+
 def main():
     ap = argparse.ArgumentParser(prog='ms zerlegen', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('video')
@@ -1284,6 +1303,8 @@ def main():
     ap.add_argument('--sprachen', default='')
     ap.add_argument('--ohne-ocr', action='store_true')
     ap.add_argument('--ohne-boegen', action='store_true')
+    ap.add_argument('--von', type=float, help='Ausschnitt ab Sekunde (lange Vorbilder)')
+    ap.add_argument('--bis', type=float, help='Ausschnitt bis Sekunde')
     a = ap.parse_args()
     try:
         import numpy  # noqa: F401
@@ -1291,6 +1312,8 @@ def main():
     except ImportError:
         raise SystemExit('FEHLER: numpy und pillow fehlen in der Studio-Umgebung. "ms check" zeigt, wie es installiert wird.')
     video, vid, ordner, eintrag = ziel_aufloesen(a.video, a.kanal, a.out)
+    if a.von is not None or a.bis is not None:
+        video, ordner = ausschnitt(video, ordner, a.von, a.bis)
     ziel_log = f'kanaele/{a.kanal}' if a.kanal else None
     _ms.log(f'Zerlege {vid}', wer='motion-analyse', ziel=ziel_log)
     an = zerlegen(video, vid, ordner, a, eintrag)

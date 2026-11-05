@@ -15,7 +15,8 @@ Beispiele:
   ms blender komposition 2026-10-20-probe s2 --lint    vorhandene Komposition lassen, nur hyperframes lint im build-Ordner
 Ergebnis mit --folge: Video folgen/<id>/build/assets/video/<sid>.mp4 (+ .json mit Messwerten),
 Kontaktbogen folgen/<id>/snapshots/<sid>_blender.jpg, Bilder und Log in folgen/<id>/blender/<sid>/.
---entwurf: 540x960, wenige Samples, ohne Bewegungsunschärfe. --stichprobe N: nur N Bilder gleichmäßig verteilt.
+--entwurf: halbe Auflösung (540x960, Querformat 960x540), wenige Samples, ohne Bewegungsunschärfe.
+Ohne --aufloesung: Format der Folge (9:16 = 1080x1920, 16:9 = 1920x1080). --stichprobe N: nur N Bilder gleichmäßig verteilt.
 Blender wird gesucht in: Umgebung MS_BLENDER, config.json "blender", PATH, Standardorte
 (Mac /Applications/Blender.app, Windows C:\\Program Files\\Blender Foundation\\Blender*\\blender.exe,
 Linux /usr/bin/blender, /snap/bin/blender, ~/blender*/blender). Mindestens Blender 4.2."""
@@ -267,13 +268,18 @@ def render(a, szene_args):
     if not szene.exists():
         raise SystemExit(f'FEHLER: Szenenskript {szene} fehlt.')
     szene = szene.resolve()
-    aufl = a.aufloesung or ('540x960' if a.entwurf or a.stichprobe else '1080x1920')
-    w, h = _aufloesung(aufl)
     folge = None
     if a.folge:
         folge = _ms.ziel_pfad(a.folge)
         if not (folge / 'STATUS.json').exists():
             raise SystemExit(f'FEHLER: {folge} ist keine Folge (STATUS.json fehlt).')
+    # Standardauflösung aus dem Format der Folge (9:16 = 1080x1920, 16:9 = 1920x1080), Entwurf halb so groß
+    fb = _ms.format_von(folge) if folge else {'breite': 1080, 'hoehe': 1920}
+    voll_aufl = f"{fb['breite']}x{fb['hoehe']}"
+    halb_aufl = f"{fb['breite'] // 2}x{fb['hoehe'] // 2}"
+    aufl = a.aufloesung or (halb_aufl if a.entwurf or a.stichprobe else voll_aufl)
+    w, h = _aufloesung(aufl)
+    if a.folge:
         if not a.szene_id:
             raise SystemExit('FEHLER: --szene <sid> fehlt (z. B. s3, wie in build/scenes.json).')
         arbeitsordner = folge / 'blender' / a.szene_id
@@ -475,7 +481,8 @@ def komposition(a):
     szenen = _ms.json_lesen(build / 'scenes.json', []) or []
     eintrag = next((s for s in szenen if isinstance(s, dict) and s.get('id') == sid), None)
     dur = a.dauer or (eintrag or {}).get('dur') or info['dauer']
-    w, h = 1080, 1920
+    fb = _ms.format_von(folge)
+    w, h = fb['breite'], fb['hoehe']
     if index.exists():
         m = re.search(r'data-composition-id="[^"]+"[^>]*?data-width="(\d+)"[^>]*?data-height="(\d+)"',
                       index.read_text(encoding='utf-8'))
@@ -495,7 +502,7 @@ def komposition(a):
     if info['dauer'] + 0.5 / max(1, info['fps']) < float(dur):
         print(f'  WARNUNG: Video ({info["dauer"]:.2f} s) kürzer als die Szene ({float(dur):.2f} s). Länger rendern: --dauer {float(dur):.2f}')
     if mess.get('entwurf'):
-        print('  Hinweis: Das Video ist ein ENTWURF (540x960, wenige Samples). Vor dem Endrender voll rendern.')
+        print('  Hinweis: Das Video ist ein ENTWURF (halbe Auflösung, wenige Samples). Vor dem Endrender voll rendern.')
     if not eintrag:
         print(f'  Hinweis: {sid} steht nicht in build/scenes.json. Eintrag mit "art": "blender" ergänzen, dann ms szenen.')
     if platzhalter:

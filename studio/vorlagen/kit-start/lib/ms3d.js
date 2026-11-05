@@ -2,9 +2,12 @@
    Laden NICHT selbst: die Szene ruft ms3dSzene({...}) aus ms3d-start.js auf, das lädt dieses Modul und reicht es als M weiter.
    "three" kommt über die Import-Map in index.html (ms szenen schreibt sie: lokale Kopie oder jsDelivr three@0.181.2).
 
-   Welt: y oben, Boden y = 0, Meter. Kamera hochkant 1080 × 1920, fov 40 (vertikal).
-   KAMERA-MATHE: sichtbare halbe Breite ≈ 0,205 × Abstand (fov 40 hochkant), halbe Höhe ≈ 0,364 × Abstand.
+   Welt: y oben, Boden y = 0, Meter. Bild hochkant 1080 × 1920 (Standard) oder quer 1920 × 1080 (Kanal mit Format 16:9,
+   index.html setzt dann window.MS_FORMAT). fov 40 (vertikal).
+   KAMERA-MATHE hochkant: sichtbare halbe Breite ≈ 0,205 × Abstand, halbe Höhe ≈ 0,364 × Abstand.
      Bei 5 m Abstand sind also nur ±1,0 m in der Breite sichtbar. Alles Wichtige in dieses Fenster legen.
+   KAMERA-MATHE quer (16:9): halbe Breite ≈ 0,647 × Abstand, halbe Höhe ≈ 0,364 × Abstand (gleich hoch, viel breiter).
+     Objekte wirken im Querformat bei gleichem Abstand kleiner im Bild: näher ran oder fov 28 bis 32.
      M.halbeBreite(abstand, fov), M.abstandFuerBreite(halbeBreite, fov) rechnen das genau.
    SEEK-SICHER: zustand(t) und kamera(t) sind reine Funktionen der lokalen Zeit t. Kein Math.random, keine Uhr,
      keine Zustände zwischen Bildern. Zufall nur über M.rng(seed) im aufbau.
@@ -12,7 +15,7 @@
    Inhalt
      THREE, FPS, rng, clamp, lerp, smooth, win, ease.*         Mathe und Kurven
      halbeBreite, halbeHoehe, abstandFuerBreite                Kamera-Mathe
-     motor({canvas, fov, hintergrund})                         Renderer 1080×1920 + Post (DOF, Bloom, AO, AgX, Korn, Bewegungsunschärfe)
+     motor({canvas, fov, hintergrund})                         Renderer in Canvas-Größe (1080×1920 oder 1920×1080) + Post
      POST                                                      Standard-Post-Werte (pro Bild überschreibbar)
      licht(scene, preset, o)                                   Licht-Presets: studio | abend | buehne | tag
      materialPBR(farbe, o) / materialToon(farbe, o) / toonAlle(scene) / leuchtend(farbe, staerke)
@@ -25,7 +28,7 @@
      funkenWolke(scene, o) -> {add(pos, t0, opt), update(t)}   Funken + Rauchwolke (deterministisch)
      konfetti(scene, o) -> {add(pos, t0, opt), update(t)}      Konfetti-Explosion mit Schwerkraft
      portalFahrt(flaeche, von, t0, t1, o) -> fn(t)             Übergang: Kamera fährt in eine Fläche, bis sie das Bild füllt
-     fuellAbstand(breite, hoehe, fov)                          Abstand, bei dem eine Fläche das Hochkant-Bild füllt
+     fuellAbstand(breite, hoehe, fov)                          Abstand, bei dem eine Fläche das Bild füllt
      szeneBauen(o, startFn)                                    (intern, benutzt von ms3d-start.js) */
 import * as THREE from 'three';
 export { THREE };
@@ -60,8 +63,10 @@ export const ease = {
 };
 export function frameOf(t) { return Math.floor(t * FPS + 0.02); }
 
-/* ------------------------------------------------------------------ Kamera-Mathe (hochkant 1080 × 1920) */
-const ASPEKT = 1080 / 1920;
+/* ------------------------------------------------------------------ Kamera-Mathe (Bildformat aus window.MS_FORMAT, sonst hochkant) */
+const FORMAT = (typeof window !== 'undefined' && window.MS_FORMAT) || { breite: 1080, hoehe: 1920 };
+export const BREITE = FORMAT.breite, HOEHE = FORMAT.hoehe;
+const ASPEKT = BREITE / HOEHE;
 /* Sichtbare halbe Breite in Metern bei diesem Abstand (fov vertikal in Grad). fov 40: ≈ 0,205 × Abstand. */
 export function halbeBreite(abstand, fov = 40, aspekt = ASPEKT) { return abstand * Math.tan((fov * Math.PI) / 360) * aspekt; }
 export function halbeHoehe(abstand, fov = 40) { return abstand * Math.tan((fov * Math.PI) / 360); }
@@ -411,10 +416,12 @@ class Post {
   }
 }
 
-/* Renderer + Szene + Kamera für 1080 × 1920 mit Post. o: { canvas, breite, hoehe, fov = 40, nah, fern, hintergrund, nebel: [farbe, nah, fern] }
+/* Renderer + Szene + Kamera mit Post, Größe: o.breite/o.hoehe, sonst Canvas-Attribute, sonst das Bildformat (MS_FORMAT).
+   o: { canvas, breite, hoehe, fov = 40, nah, fern, hintergrund, nebel: [farbe, nah, fern] }
    -> { renderer, scene, camera, setzeKamera({pos, ziel, fov, roll}), render(post, zustandBei), projiziere(v) -> [px, py] } */
 export function motor(o = {}) {
-  const W = o.breite || 1080, H = o.hoehe || 1920;
+  const cw = o.canvas && o.canvas.getAttribute && +o.canvas.getAttribute('width'), ch = o.canvas && o.canvas.getAttribute && +o.canvas.getAttribute('height');
+  const W = o.breite || cw || BREITE, H = o.hoehe || ch || HOEHE;
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;

@@ -14,6 +14,8 @@ Auf Wunsch baut es jeden Tag selbst (Tagesbau) und postet über Claude in Chrome
 | **C Produzieren** | laufend | Idee aus deiner Ideenliste, Skript neu (vom Vorbild nur Form, Länge, Tempo), Stimme, Storyboard, Szenen parallel bauen, Ton mischen, rendern, prüfen | fertiges Video mit Caption, Titel und Titelbild im Upload-Ordner |
 | **D Tagesbau und Posten** | täglich, wenn eingeschaltet | Autopilot baut 1 Folge am Tag (Vorschlag je Abo), postet nach deiner Freigabe je Plattform über Claude in Chrome, Wochenbremse schützt dein Claude-Limit | Vorrat im Studio, Fehler rot |
 
+**Formate:** Short-Form im Hochformat 9:16 (Reels, TikTok, Shorts, 20 bis 90 s) ist der Standard. Lange YouTube-Videos im Querformat 16:9 (8 bis 15 Minuten) gehen mit demselben Ablauf: Kanal mit `--format 16:9 --laenge lang` anlegen oder umstellen (`ms format kanal:<slug> 16:9 --lang`). Lange Folgen werden in Kapiteln gebaut, der Pilot ist ein Ausschnitt von 60 bis 90 s.
+
 Vier Agenten: `motion-regie` (dein Ansprechpartner, führt durch alles), `motion-analyse` (zerlegt Vorbilder),
 `motion-bauer` (baut Szenen in 2D, 3D im Browser oder Blender, läuft mehrfach parallel), `motion-pruefer` (prüft unabhängig).
 Das Fachwissen steckt in Skills mit dem Präfix `motion-`. Gerendert wird mit [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML zu Video).
@@ -24,6 +26,7 @@ Das Fachwissen steckt in Skills mit dem Präfix `motion-`. Gerendert wird mit [H
 - **Die Blender-Spur ist Beta.** Sie läuft headless (ohne Oberfläche) und ist langsam: gemessen mit EEVEE 1,5 bis 1,9 s pro Bild in 1080×1920 (Apple M3 Pro, Beispielszene), ein 20-s-Reel also 15 bis 19 Minuten. Three.js im Browser ist rund 6-mal schneller.
 - **Gemessene Nähe aus unserem eigenen Nachbau:** 2D (Collage, Typo) ΔE 5,2 und SSIM 0,84, also sehr nah. 3D im Browser ΔE 16 bei Ziel 15, knapp verfehlt.
 - **Posten nur über Claude in Chrome, nicht über offizielle Schnittstellen.** Der erste Lauf je Plattform stoppt vor „Veröffentlichen“ und fragt dich, erst danach postet der Autopilot dort. Ändert eine Plattform ihre Oberfläche, scheitert der Post: Er steht dann rot im Studio, die Folge liegt zum selbst Hochladen bereit. Claude in Chrome lädt höchstens 10 MB je Aufruf hoch. Deshalb geht das Video in Stücken in den Browser und wird dort wieder zu einer Datei in voller Qualität zusammengesetzt (Skill `motion-video-hochladen`, am 31.10.2026 auf Instagram, TikTok und YouTube bis vor „Veröffentlichen“ geprüft).
+- **Lange Videos (16:9, 8 bis 15 Min.) sind neu (05.11.2026)** und bisher nur mit einem kurzen Testclip durch die ganze Pipeline geprüft (2D, Vektor, 3D, Untertitel, Render). Ein langes Video kostet grob 15 bis 30 % eines Max-20x-Wochenlimits und eher einen Tag Bauzeit als eine Stunde.
 - **Pilot, Nachbau und Kopie werden nie gepostet.** Gepostet werden nur eigene Folgen.
 - **Instagram-Vorbilder** lassen sich ohne Login kaum laden. Wege: Apify (kostet ein paar Cent) oder du speicherst die Videos selbst. YouTube und TikTok gehen gratis.
 - Getestet auf dem Mac (Apple Silicon). **Unter Windows nicht auf echtem Windows getestet**, das Setup ist dafür vorbereitet (winget, Git Bash).

@@ -1,5 +1,7 @@
 """Stimme einer Folge: Aufnahme übernehmen oder per ElevenLabs erzeugen, Tempo anpassen, auf −14 LUFS bringen.
   ms stimme <folge> --datei <aufnahme.wav|mp3|m4a>        eigene Aufnahme (oder Higgsfield-Download) als Roh-Take übernehmen
+  ms stimme <folge> --datei teil1.wav teil2.wav …         lange Folge in Abschnitten (z. B. Voice Studio je Kapitel):
+                                                           in dieser Reihenfolge zu einem Roh-Take zusammengesetzt
   ms stimme <folge> --elevenlabs --stimme <voice_id>       nur Zeichen zählen und Kosten schätzen (kein Aufruf)
   ms stimme <folge> --elevenlabs --stimme <voice_id> --ja  erzeugen (gleicher Text wird nicht doppelt bezahlt)
         [--modell eleven_multilingual_v2] [--stabilitaet 0.4] [--aehnlichkeit 0.75]
@@ -17,6 +19,8 @@
                                                            Pilot) und, falls sie fehlt, voice/script.json aus dem Transkript.
                                                            Ohne Angabe: Vorlage aus STATUS.json. Danach: ms woerter <pilot>
 Ausgangspunkt: voice/script.json {"tts": ["Satz …"], "display": "Anzeigetext", "sprache": "de" (optional)}.
+Lange Texte (über 9.000 Zeichen, lange YouTube-Folge): ElevenLabs bekommt mehrere Aufträge an Satzgrenzen (je höchstens
+9.000 Zeichen, jeder einzeln bezahlt und gemerkt), die Teile werden zu einem Roh-Take zusammengesetzt.
 Aussprache: kanaele/<kanal>/AUSSPRACHE.json {"Nginx": "Engine-X", …} wird vor jeder Erzeugung auf tts angewendet.
 Ziel-Tempo ohne --wps: Tempo der Vorlage (STATUS vorlage/transkript), sonst kit/ton-rezept.json "wps", sonst nur Pausen + Lautheit.
 Ausgabe: voice/roh.wav, voice/roh_check.txt, voice/stimme.wav, voice/stimme.json, voice/jobs.json (bezahlte Aufträge).
@@ -63,6 +67,41 @@ def folge_und_skript(ziel):
 
 def tts_text(s) -> str:
     return ' '.join(str(x).strip() for x in s['tts'] if str(x).strip())
+
+
+TEIL_MAX = 9000     # Zeichen je ElevenLabs-Auftrag bei langen Texten (Grenze der API: 10.000)
+
+
+def text_teilen(saetze, grenze: int = TEIL_MAX) -> list[str]:
+    """Sätze zu Abschnitten von höchstens grenze Zeichen, nur an Satzgrenzen. Ein einzelner Satz über der Grenze: Fehler."""
+    teile, akt = [], ''
+    for satz in (str(x).strip() for x in saetze):
+        if not satz:
+            continue
+        if len(satz) > grenze:
+            raise SystemExit(f'FEHLER: Ein Satz hat {len(satz)} Zeichen (Grenze {grenze}). Satz teilen: {satz[:80]} …')
+        if akt and len(akt) + 1 + len(satz) > grenze:
+            teile.append(akt)
+            akt = satz
+        else:
+            akt = f'{akt} {satz}' if akt else satz
+    if akt:
+        teile.append(akt)
+    return teile
+
+
+def zusammensetzen(dateien, ziel: Path) -> Path:
+    """Mehrere Audiodateien in dieser Reihenfolge zu einer (Mono, Studio-Rate). Kein Neuabgleich der Lautheit, das macht --tempo."""
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y']
+    for d in dateien:
+        cmd += ['-i', str(d)]
+    n = len(dateien)
+    filt = ''.join(f'[{i}:a]aformat=sample_rates={_ton.SR}:channel_layouts=mono[a{i}];' for i in range(n))
+    filt += ''.join(f'[a{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1[aus]'
+    cmd += ['-filter_complex', filt, '-map', '[aus]', '-c:a', 'pcm_s16le', str(ziel)]
+    _ms.befehl(cmd)
+    return ziel
 
 
 def aussprache_anwenden(ordner, st, s) -> dict:
@@ -532,7 +571,7 @@ def pilot_ton(a) -> None:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('folge')
-    ap.add_argument('--datei', help='eigene Aufnahme oder heruntergeladene Stimme übernehmen')
+    ap.add_argument('--datei', nargs='+', help='eigene Aufnahme oder heruntergeladene Stimme übernehmen (mehrere = Abschnitte in Reihenfolge)')
     ap.add_argument('--elevenlabs', action='store_true')
     ap.add_argument('--stimme', help='ElevenLabs voice_id')
     ap.add_argument('--modell', default='eleven_multilingual_v2')
@@ -569,11 +608,20 @@ def main():
     v = ordner / 'voice'
 
     if a.datei:
-        q = Path(a.datei).expanduser()
-        if not q.exists():
-            raise SystemExit(f'FEHLER: {q} gibt es nicht.')
+        dateien = [Path(x).expanduser() for x in a.datei]
+        for q in dateien:
+            if not q.exists():
+                raise SystemExit(f'FEHLER: {q} gibt es nicht.')
+        if len(dateien) > 1:
+            q = zusammensetzen(dateien, v / '.abschnitte.wav')
+            print(f'{len(dateien)} Abschnitte zusammengesetzt: {", ".join(d.name for d in dateien)}')
+        else:
+            q = dateien[0]
         als_roh(q, v / 'roh.wav')
-        _ms.json_schreiben(v / 'stimme.json', {'quelle': f'Datei {q.name}', 'zeit': _ms.jetzt()})
+        if len(dateien) > 1:
+            q.unlink(missing_ok=True)
+        quelle = f'Datei {dateien[0].name}' if len(dateien) == 1 else f'{len(dateien)} Dateien ({dateien[0].name} …)'
+        _ms.json_schreiben(v / 'stimme.json', {'quelle': quelle, 'zeit': _ms.jetzt()})
         print(f'Roh-Take übernommen: {dauer_von(v / "roh.wav"):.2f} s')
         gegenprobe(ordner, s)
         print('Nächster Schritt: ms stimme', a.folge, '--tempo')
@@ -611,7 +659,20 @@ def main():
             raise SystemExit('FEHLER: --stimme <voice_id> fehlt (steht in PROFIL.md oder in der ElevenLabs-Stimmenliste).')
         s = aussprache_anwenden(ordner, st, s)
         text = tts_text(s)
-        pfad, _ = eleven_auftrag(ordner, text, a.stimme, a.modell, einstellungen_aus(a), v / 'elevenlabs.mp3', a.ja, 'Stimme')
+        if len(text) > TEIL_MAX:
+            teile = text_teilen(s['tts'])
+            gesamt = sum(credits_fuer(t, a.modell) for t in teile)
+            print(f'Langer Text: {len(text)} Zeichen in {len(teile)} Aufträgen, zusammen ca. {gesamt:.0f} Credits.')
+            pfade = []
+            for i, t in enumerate(teile, 1):
+                p_teil, _ = eleven_auftrag(ordner, t, a.stimme, a.modell, einstellungen_aus(a),
+                                           v / f'elevenlabs-teil{i:02d}.mp3', a.ja, f'Stimme Teil {i}/{len(teile)}')
+                pfade.append(p_teil)
+            if not all(pfade):
+                return
+            pfad = zusammensetzen(pfade, v / '.elevenlabs-gesamt.wav')
+        else:
+            pfad, _ = eleven_auftrag(ordner, text, a.stimme, a.modell, einstellungen_aus(a), v / 'elevenlabs.mp3', a.ja, 'Stimme')
         if not pfad:
             return
         als_roh(pfad, v / 'roh.wav')

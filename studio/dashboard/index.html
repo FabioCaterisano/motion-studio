@@ -517,6 +517,11 @@ svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
 .d-body { flex: 1 1 auto; overflow: auto; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; padding: 16px; align-content: start; }
 .d-medien video, .d-medien img { width: 100%; max-height: 72vh; border-radius: 4px; background: #000; display: block; object-fit: contain; aspect-ratio: 9 / 16; }
 .d-medien .d-platz { aspect-ratio: 9 / 16; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; text-align: center; padding: 16px; color: var(--muted); font-size: 12.5px; }
+/* Querformat 16:9 (lange YouTube-Folgen) */
+.d-body.quer { grid-template-columns: 440px minmax(0, 1fr); }
+.d-medien.quer video, .d-medien.quer img, .d-medien.quer .d-platz { aspect-ratio: 16 / 9; }
+.k-bild.quer { aspect-ratio: 16 / 9; max-width: 206px; }
+.vk-bild.quer { width: 96px; height: 54px; }
 .d-spalte { display: grid; gap: 18px; align-content: start; min-width: 0; }
 .d-info { display: grid; gap: 18px; align-content: start; min-width: 0; }
 .d-frei { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; border: 1px solid var(--line-2); border-radius: 4px; }
@@ -565,6 +570,8 @@ svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
 @container (max-width: 640px) {
   .d-body { grid-template-columns: minmax(0, 1fr); }
   .d-medien { max-width: 300px; }
+  .d-body.quer { grid-template-columns: minmax(0, 1fr); }
+  .d-medien.quer { max-width: 100%; }
 }
 
 /* Dialoge (Bestätigung, Aufträge) */
@@ -1163,6 +1170,7 @@ function zeichneVorrat() {
   abgleich(box, liste, v => v.folge_id, () => element('article', 'vk', '<button type="button" class="vk-bild"></button><div class="vk-mitte"><p class="vk-titel zwei"></p><p class="vk-zeit"></p><div class="vk-tags"></div><div class="vk-knoepfe"></div></div>'), (el, v) => {
     const f = folgeVon(v.folge_id) || {}, b = $('.vk-bild', el), diese = p && p.folge === v.folge_id;
     b.dataset.detail = v.folge_id;
+    b.classList.toggle('quer', f.format === '16:9');
     b.setAttribute('aria-label', `${v.titel}: Details`);
     bild(b, f._vorschau, initial(v.titel));
     setText($('.vk-titel', el), v.titel);
@@ -1481,6 +1489,7 @@ function zeichneGepostet() {
   abgleich(box, zeigen, folgeId, () => element('article', 'karte', '<button type="button" class="k-bild"></button><p class="k-titel zwei"></p><div class="k-meta"></div><span class="k-link-platz" style="display:contents"></span>'), (el, f) => {
     const id = folgeId(f), b = $('.k-bild', el);
     b.dataset.detail = id;
+    b.classList.toggle('quer', f.format === '16:9');
     b.setAttribute('aria-label', `${f.titel || id}: Details`);
     bild(b, f._vorschau, initial(f.titel));
     setText($('.k-titel', el), f.titel || id);
@@ -1967,7 +1976,10 @@ function detailAktualisieren(erzwingen) {
   if (f.gepostet?.zeit) status.push(`<span class="leise mono" style="font-size:11px">gepostet ${esc(datumZeit(f.gepostet.zeit))}</span>`);
   setHTML($('#d-status'), status.join(''));
   // Medien nur neu, wenn sich Video oder Bild ändern (Video läuft beim Polling weiter)
-  const medien = JSON.stringify([f._video, f._vorschau]);
+  const medien = JSON.stringify([f._video, f._vorschau, f.format]);
+  const quer = f.format === '16:9';
+  $('#d-medien').classList.toggle('quer', quer);
+  $('#d-medien').parentElement.classList.toggle('quer', quer);
   if (sch._medien !== medien) {
     sch._medien = medien;
     $('#d-medien').innerHTML = f._video

@@ -1,6 +1,6 @@
 ---
 name: motion-szene-3d-web
-description: "3D-Szene für Motion-Studio im Browser bauen und prüfen: Three.js in HyperFrames über ms3dSzene (Kit ms3d.js), Kamera-Mathe für Hochformat, Toon oder PBR, Licht-Presets, Kamerafahrten als Funktion der Zeit, Treffer-Blitz mit Bloom, Funken, Konfetti, Portal-Übergang, seek-sicher, Prüfung per Snapshots. Laden bei \"3D-Szene\", \"Three.js\", \"Szene art 3d-web\", \"3D im Browser\", \"baue Szene s2 (3d)\"."
+description: "3D-Szene für Motion-Studio im Browser bauen und prüfen: Three.js in HyperFrames über ms3dSzene (Kit ms3d.js), Kamera-Mathe für Hochformat und Querformat, Toon oder PBR, Licht-Presets, Kamerafahrten als Funktion der Zeit, Treffer-Blitz mit Bloom, Funken, Konfetti, Portal-Übergang, seek-sicher, Prüfung per Snapshots. Laden bei \"3D-Szene\", \"Three.js\", \"Szene art 3d-web\", \"3D im Browser\", \"baue Szene s2 (3d)\"."
 ---
 
 # motion-szene-3d-web
@@ -25,7 +25,8 @@ ms3dSzene({ id: "s2", dauer: DUR, canvas: "s2-canvas", hintergrund: "#1b2230", f
 Der globale Start wird aus index.html gelesen. `t` in zustand/kamera ist lokal (0 = Szenenstart).
 
 ## Maße und Kamera (Zahlen statt Gefühl)
-- Hochformat, fov 40 (vertikal): **sichtbare halbe Breite ≈ 0,205 × Abstand**, halbe Höhe ≈ 0,364 × Abstand. Bei 5 m Abstand nur ±1,0 m Breite. `M.halbeBreite(abstand)`, `M.abstandFuerBreite(m)` rechnen genau.
+- Hochformat, fov 40 (vertikal): **sichtbare halbe Breite ≈ 0,205 × Abstand**, halbe Höhe ≈ 0,364 × Abstand. Bei 5 m Abstand nur ±1,0 m Breite.
+- Querformat 16:9 (Kanal mit `ms format` 16:9, Canvas `width="1920" height="1080"`): fov 40 zeigt gleich viel Höhe, aber **halbe Breite ≈ 0,647 × Abstand** (bei 5 m ±3,2 m). Objekte wirken kleiner im Bild: näher ran oder fov 28 bis 32, Seiten füllen (Set breiter bauen, Nebenobjekte links und rechts). `M.halbeBreite` rechnet das Format über `window.MS_FORMAT` selbst richtig. `M.halbeBreite(abstand)`, `M.abstandFuerBreite(m)` rechnen genau.
 - Hauptobjekt ≥ 25 % Bildbreite, nie angeschnitten. Halbtotale: Kamera 4,5 bis 5,6 m vor dem Objekt, Höhe 1,6 bis 2,1 m.
 - Kamera als Funktion der Zeit: `M.kamerafahrt({0: {pos, ziel, fov}, 1.2: {…}})`, `M.orbit({...})`, Stoß nach Treffer `M.schuettel(t, T_HIT, 0.035)`. Push-in auf einen Treffer 0,3 s vor dem Wort starten, auf dem Wort ankommen.
 - Kamerapfad nie durch Objekte (Wände, Säulen). Keine Reißschwenks, keine Wackel-Kamera.

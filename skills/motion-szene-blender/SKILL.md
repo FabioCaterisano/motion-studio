@@ -51,6 +51,7 @@ mb.rendern(p)
 ## 3. Kamera und Licht
 
 - `cam = mb.kamera(pos, ziel, brennweite)`: Kamera blickt immer aufs Ziel. Fahrten in zeitlicher Reihenfolge aufrufen, jede startet, wo die letzte endete: `mb.push_in(cam, t0, t1, faktor=0.8)`, `mb.orbit(cam, t0, t1, winkel=-10)`, `mb.dolly(cam, t0, t1, (x, y, z))`, `mb.blick(cam, t0, t1, neues_ziel)`, `mb.kamera_zoom(cam, t0, t1, 35)`, `mb.kamera_wackeln(cam, T_HIT, 0.3, 0.035)`.
+- Querformat 16:9 (Folge im Format 16:9, `ms blender render` nimmt dann 1920×1080 selbst): Brennweite 50 zeigt Breite ≈ 0,72 × Abstand, Höhe ≈ 0,40 × Abstand (Sensor passt sich der längeren Seite an).
 - Hochformat 9:16, Brennweite 50: sichtbare Höhe ≈ 0,72 × Abstand, Breite ≈ 0,40 × Abstand. Bei 8 m Abstand sind es 5,8 m hoch und 3,2 m breit. Hauptobjekt ≥ 25 % der Bildbreite, Text höchstens 70 % (`max_breite`).
 - Push-in auf einen Treffer 0,3 s vor dem Wort starten. Leichter Orbit (5 bis 12 Grad über die ganze Szene) macht 3D sichtbar. Keine Reißschwenks.
 - Licht: `mb.licht_preset('drei_punkt'|'studio'|'sonne'|'hdri', ziel=…)` oder HDRI plus eine Kante: `mb.hdri('polyhaven:studio_small_09', drehung=260, hintergrund='#f1e7da')`. Mit `hintergrund` sieht die Kamera eine saubere Farbe, das Licht kommt trotzdem aus dem HDRI. `drehung` verschiebt Lichtrichtung und Schatten: zwei Werte als Stichprobe vergleichen.
@@ -93,7 +94,7 @@ mb.aktion_legen(arm, winken, t=1.2, ueberblenden=0.2)               # ab 1,2 s, 
 
 1. **Stichprobe:** `__HEIM__/ms blender render <szene.py> --folge <id> --szene <sid> --stichprobe 6 --entwurf` (6 Bilder 540×960, unter 15 s). Kontaktbogen `snapshots/<sid>_blender_stichprobe.jpg` mit dem Read-Tool ansehen.
 2. **Entwurf:** `… --entwurf` (alle Bilder 540×960, 16 Samples, ohne Bewegungsunschärfe, ca. 0,25 s/Bild). Ergebnis `build/assets/video/<sid>.mp4` (Entwurf, wird später ersetzt), Kontaktbogen `snapshots/<sid>_blender.jpg` mit 12 Bildern.
-3. **Voll:** ohne `--entwurf` (1080×1920, 64 Samples, Bewegungsunschärfe an). Erst nach Stufe 2 ohne Befund. Im Hintergrund starten, das Werkzeug meldet Fortschritt und Restzeit ins Live-Log.
+3. **Voll:** ohne `--entwurf` (Format der Folge: 1080×1920 oder 1920×1080, 64 Samples, Bewegungsunschärfe an). Erst nach Stufe 2 ohne Befund. Im Hintergrund starten, das Werkzeug meldet Fortschritt und Restzeit ins Live-Log.
 Beim Ansehen prüfen: Hauptobjekt ganz im Bild und groß genug? Text lesbar (keine hellen Flanken, kein Glanz)? Aktion genau auf dem Wort (Zeit im Bogen)? Licht: Vorder- und Rückseite getrennt, keine harte Linie im Hintergrund? Nichts durchdringt sich? Erstes und letztes Bild sinnvoll (Szenenübergang)?
 Teilbereich nachrendern: `--von 40 --bis 60` (landet in `blender/<sid>/`, ersetzt nicht das Szenenvideo). Abbruch fortsetzen: `--weiter`. Zum Öffnen in Blender: `--blend` speichert `blender/<sid>/<sid>.blend`.
 **Gate:** Stichprobe und Entwurf angesehen, Befunde behoben, Zeit pro Bild bekannt.

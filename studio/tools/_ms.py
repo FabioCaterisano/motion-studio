@@ -18,6 +18,10 @@ Video und Ton (nie ein ganzes Video roh in den RAM laden: Frames werden gestream
   lufs(audio) -> float (integrierte Lautheit)
   transkribiere(audio, sprache="auto") -> {"text", "sprache", "woerter": [{"w", "s", "e"}]}
 
+Format (Hochformat 9:16 Standard, Querformat 16:9 für lange YouTube-Videos)
+  FORMATE = {"9:16": (1080, 1920), "16:9": (1920, 1080)}
+  format_von(ordner) -> {"format", "breite", "hoehe", "laenge", "quer"}   Folge: STATUS "format", sonst ihr Kanal, sonst 9:16
+
 Sonstiges
   json_lesen(pfad, standard=None) / json_schreiben(pfad, daten)   (atomar)
   env(name) -> Wert aus Umgebung oder <arbeit>/.env (Werte nie ausgeben!)
@@ -179,6 +183,35 @@ def status_setzen(ordner, phase: str | None = None, notiz: str | None = None, **
     if phase or notiz:
         log(notiz or f'Phase {phase} erreicht', ziel=ziel_name(ordner), art='fertig' if phase else 'info')
     return st
+
+
+FORMATE = {'9:16': (1080, 1920), '16:9': (1920, 1080)}
+FORMAT_STANDARD = '9:16'
+LAENGEN = ('kurz', 'lang')        # kurz = 20 bis 90 s (Reels, TikTok, Shorts), lang = 8 bis 15 Min. (YouTube)
+
+
+def format_name(wert) -> str:
+    """'16:9', '16x9', 'quer', 'youtube' -> '16:9'; '9:16', 'hoch', 'reel' -> '9:16'. Unbekannt: Fehler."""
+    s = str(wert or '').strip().lower().replace('x', ':').replace('/', ':')
+    if s in ('16:9', 'quer', 'querformat', 'landscape', 'youtube'):
+        return '16:9'
+    if s in ('9:16', 'hoch', 'hochformat', 'hochkant', 'portrait', 'reel', 'short'):
+        return '9:16'
+    raise SystemExit(f'FEHLER: Format "{wert}" unbekannt. Erlaubt: 9:16 (Hochformat) oder 16:9 (Querformat).')
+
+
+def format_von(ordner) -> dict:
+    """Format einer Folge oder eines Kanals. Reihenfolge: STATUS "format" des Ordners, dann der Kanal der Folge,
+    sonst 9:16. Liefert {"format", "breite", "hoehe", "laenge", "quer"}."""
+    st = status_lesen(ordner) if ordner else {}
+    fmt, laenge = st.get('format'), st.get('laenge')
+    if (not fmt or not laenge) and st.get('kanal'):
+        kst = status_lesen(arbeit() / 'kanaele' / st['kanal'])
+        fmt, laenge = fmt or kst.get('format'), laenge or kst.get('laenge')
+    fmt = fmt if fmt in FORMATE else FORMAT_STANDARD
+    laenge = laenge if laenge in LAENGEN else 'kurz'
+    b, h = FORMATE[fmt]
+    return {'format': fmt, 'breite': b, 'hoehe': h, 'laenge': laenge, 'quer': b > h}
 
 
 def alle_status() -> list[dict]:

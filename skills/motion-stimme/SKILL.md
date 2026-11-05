@@ -77,4 +77,4 @@ Whisper hört `stimme.wav` wortgenau, jedes Wort aus `display` bekommt Start und
 ## Fallen
 - `ELEVENLABS_API_KEY` nie in den Chat oder in Dateien außer `__ARBEIT__/.env`. Fehlt er, das Setup (Skill motion-setup) machen lassen.
 - Fehler 401: Schlüssel falsch. 402: Plan oder Guthaben reicht nicht. 404: voice_id falsch. Keine Datei = keine Kosten.
-- Text über 9.500 Zeichen: Skript teilen (zwei Aufträge, dann die Dateien mit ffmpeg aneinanderhängen, `--datei`).
+- Langer Text (lange Folge, über 9.000 Zeichen): ElevenLabs teilt selbst an Satzgrenzen (mehrere Aufträge, jeder gemerkt, Kosten vorher für alle zusammen). Voice Studio, Higgsfield, eigene Aufnahme: je Kapitel eine Datei, dann `ms stimme <folge> --datei k01.wav k02.wav …` (in dieser Reihenfolge zu einem Roh-Take zusammengesetzt).

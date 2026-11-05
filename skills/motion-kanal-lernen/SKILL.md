@@ -25,9 +25,12 @@ Zeitbedarf (Richtwert): Vorlagen 15 min, Zerlegen 30 bis 60 min, Pilot 2 bis 4 S
 
 ## 1. Kanal anlegen und Vorlagen finden (Phase `vorbild`)
 1. `__HEIM__/ms neu kanal <slug> --vorbild "<@handle oder Link>" --titel "<Name>"`. Slug kurz, nur a-z, 0-9, Bindestrich.
+   Format aus dem Profil (motion-format-finden): Short-Form ohne Zusatz (9:16, kurz). Lange YouTube-Videos: `--format 16:9 --laenge lang`.
+   Das Format bestimmt Bildgröße, Caption-Start und Beispiel-Szenen des Kits. Prüfen: `__HEIM__/ms format kanal:<slug>`.
 2. Skill **motion-vorlagen-finden** laden: Top-Videos des Vorbilds ins Register. YouTube und TikTok gratis (`__HEIM__/ms vorlagen yt …`, `… tiktok …`). Instagram nur über Apify mit Kostenansage und Ja, oder der Nutzer speichert Videos selbst (`__HEIM__/ms laden datei …`).
 3. Ausreißer wählen: 3 bis 5 Videos mit den meisten Views im Verhältnis zum Kanal-Median (`__HEIM__/ms vorlagen liste --creator <vorbild> --faktor 2`, das Register ist global). Mischung aus typischen Formaten, keine fünf gleichen.
 4. Laden: `__HEIM__/ms laden <id> --kanal <slug>` je Video (lädt Video und Transkript).
+   Lange Vorbilder (8 bis 30 Min.): 3 Videos reichen. Lang-Kanäle nehmen den Tab „Videos“ (`ms vorlagen yt @kanal --tab videos`), nicht Shorts.
    Selbst gespeicherte Videos (`ms laden datei …`) haben oft keine Views: Zahl unter dem Video ablesen und `__HEIM__/ms vorlagen set <id> --views <N>`, gibt es keine: `__HEIM__/ms vorlagen set <id> --views-unbekannt`.
 **Gate:** 3 bis 5 Videos liegen in `vorlagen/videos/`, jedes mit Transkript und mit Views im Register, falls bekannt (sonst als unbekannt vermerkt, dann zählt beim Auswählen das eigene Urteil statt des Faktors).
 `__HEIM__/ms status kanal:<slug> vorbild --notiz "<n> Videos, Median <x> Views"`
@@ -40,6 +43,7 @@ Ziel: kanaele/<slug>/analyse/<id>/ (ANALYSE.md mit Korrekturen, Bewegungsliste).
 Rückmeldung höchstens 30 Zeilen: Typ, Szenen, Palette, Kamera, Captions, Ton, Skript-Aufbau, Machbarkeit, eignet es sich als Pilot.
 ```
 Szenenbögen voll nur für 1 bis 2 Pilot-Kandidaten (meiste Views, machbar), bei den übrigen Übersicht und Schnittbögen.
+**Lange Vorbilder nie ganz zerlegen:** je Video 2 bis 3 Ausschnitte à 60 bis 120 s (Anfang mit Hook, Mitte, Kapitelwechsel), im Brief so angeben: „`ms zerlegen <id> --kanal <slug> --von 0 --bis 90`, dann `--von <mitte> --bis <mitte+90>`“. Der Aufbau des ganzen Videos (Kapitel, Länge, Hook, Übergänge) kommt aus dem Transkript, nicht aus Bögen.
 Sind alle zurück: noch EIN motion-analyse im Modus „Bibel“: „Modus: Bibel. Kanal <slug>. Lies die ANALYSE.md und analyse.json aller Videos in kanaele/<slug>/analyse/ (keine Bögen außer Stichproben) und schreib BIBEL.md und SKRIPT-BAUKASTEN.md, mit Pilot-Empfehlung.“
 Während die Analyse läuft: dem Nutzer kurz sagen, was passiert und wie lange es dauert.
 **Gate:** Je Video ein Analyse-Ordner mit Kontaktbogen, Schnittliste, Palette, Transkript. BIBEL.md trennt [B] beobachtet, [P] vermutet, [R] Regel. SKRIPT-BAUKASTEN.md mit Hook-Formeln und Längen. Zwei Stichproben: die BIBEL an zwei Stellen gegen je einen Bogen prüfen (Read-Tool), nicht alle Bögen noch einmal.
@@ -59,6 +63,7 @@ Nicht warten:
 **Originalton nur zum Messen.** Der Pilot übernimmt Ton, Zeitachse und Wortzeiten des Originals, damit Szene für Szene vergleichbar ist. Er wird nie veröffentlicht.
 1. Anlegen: `__HEIM__/ms neu folge <slug>-pilot --kanal <slug> --pilot --vorlage <id>`. Trägt den Pilot im Kanal-Status ein und setzt dort die Phase `pilot` selbst.
 2. Fenster wählen: ganzes Video oder ein Ausschnitt (bei langen Videos zuerst 10 bis 20 s, die den Kanal gut zeigen). Grenzen an Schnitte legen (Schnittliste in `kanaele/<slug>/analyse/<id>/analyse.json`, `szenen[]`).
+   **Lang-Kanal (16:9):** Pilot ist immer ein Ausschnitt von 60 bis 90 s (Hook plus ein Stück Hauptteil), nie das ganze Video. Das reicht, um Look, Tempo, Übergänge und Captions zu messen. Der Pilot hat das Format des Kanals.
 3. Ton: `__HEIM__/ms stimme <pilot-id> --original [--von <s> --bis <s>]`. Ohne Angabe nimmt es die Vorlage aus STATUS.json. Ergebnis:
    - `voice/stimme.wav`: Originalton im Fenster, Tempo und Pausen unverändert, nur auf −14 LUFS gebracht. `--tempo` bricht beim Pilot ab.
    - `vorbild/ausschnitt.mp4`: das Original im selben Fenster, gleiche Zeitachse wie der Pilot (für `ms snap --gegen`, `ms vergleich`, den Prüfer).

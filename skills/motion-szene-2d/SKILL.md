@@ -37,6 +37,7 @@ Bibliothek: `build/assets/lib/ms2d.js` (globales Objekt `MS2D`, in index.html au
 - Filter (`filter: url(#…)`) auf großen Ebenen kosten Renderzeit: nur während des Wischs setzen (macht `MS2D.wisch`).
 
 ### SVG-Fallen (Vektorstil; aus dem Kaltstart-Test und dem Bau des Beispiels, Lösung in `beispiel-2d-vektor.html`)
+- **Bildgröße:** Hochformat 1080 × 1920, Querformat 1920 × 1080 (`ms format <folge>`, steht im Brief). Wurzel `data-width`/`data-height`, SVG-viewBox und alle Koordinaten in dieser Größe. Querformat: Inhalt in die Breite verteilen (z. B. Motiv links, Text rechts), Untertitel-Zone unten (ab y ≈ 800) frei. Vorlagen im Querformat: `kit/beispiele/` eines 16:9-Kanals.
 - **Ursprung beim Skalieren/Drehen:** `transformOrigin: "540px 760px"` bezieht sich bei SVG-Elementen auf deren eigene Box, nicht aufs Bild. Für einen Punkt im Bild `svgOrigin: "540 760"` nehmen (viewBox-Koordinaten, ohne px).
 - **svgOrigin in from UND to:** `tl.fromTo(el, {scale: 0.5, svgOrigin: M}, {scale: 1, svgOrigin: M, …})`. Steht es nur in den Zielwerten, gleicht GSAP den Wechsel des Ursprungs aus und das Element landet versetzt oder zu groß (im Test: Strahlenkranz doppelt so groß, Schein 170 px verschoben).
 - **Schrift im SVG:** Das Attribut `font-family="Montserrat"` am `<text>` allein lädt die Schrift nicht sicher (Ersatzschrift im Render). Immer eine CSS-Regel im Template, z. B. `#<id>-svg text { font-family: "Montserrat"; font-weight: 900; }`, eigene Schrift zusätzlich mit `@font-face`, und vor dem Bauen `MS2D.schriftenLaden([...])` abwarten.
