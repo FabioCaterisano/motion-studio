@@ -99,8 +99,9 @@ def main() -> None:
     ap.add_argument('--pruefen', action='store_true')
     a = ap.parse_args()
     cfg = _ms.config()
-    repo = Path(cfg.get('repo') or '').expanduser()
-    if not (repo / 'install.sh').is_file():
+    # Ohne Eintrag nie auf den aktuellen Ordner ausweichen: update kopiert Dateien in diesen Ordner.
+    repo = Path(cfg['repo']).expanduser() if cfg.get('repo') else None
+    if repo is None or not repo.is_absolute() or not (repo / 'install.sh').is_file():
         raise SystemExit(f'FEHLER: Repo nicht gefunden ({repo}). Setup-Prompt noch einmal ausführen (lädt neu).')
     alt = stand_repo(repo)
     installiert = cfg.get('version') or 'unbekannt (vor dem 23.10.)'
