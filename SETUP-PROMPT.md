@@ -7,12 +7,18 @@ Voraussetzung: Claude Code läuft. Das Studio läuft im Browser, auch wenn du mi
 
 ---
 
-Installiere mir Motion-Studio aus diesem Repo und richte es auf MICH ein: https://github.com/sebaskauf/motion-studio
+Installiere mir Motion-Studio über meinen Mitglieder-Zugang aus der SKAILE Academy und richte es auf MICH ein.
 
 Arbeite die Schritte der Reihe nach ab. Du KANNST das alles über das Terminal. Sag nicht "das geht nicht", führ die Befehle wirklich aus. Schlägt etwas fehl, zeig mir die genaue Fehlermeldung und was du brauchst, statt den Schritt als erledigt zu melden oder ihn zu überspringen.
 
 SCHRITT 1: INSTALLIEREN
-1. `git clone https://github.com/sebaskauf/motion-studio.git ~/Documents/motion-studio` (existiert der Ordner schon: dort `git pull`). Fehlt git, sag mir, wie ich es installiere (Mac: `xcode-select --install`, Windows: `winget install -e --id Git.Git`), und warte. Unter Windows sag mir nach der Installation: „Starte Claude Code im selben Ordner neu, hol diesen Chat mit /resume zurück und schreib ‚weiter‘.“ Erst dann findet Claude Code git. Fragt git nach einem Login (privates Repo), gib mir die Zeile `gh auth login` für mein eigenes Terminal (fehlt gh: Mac `brew install gh`, Windows `winget install -e --id GitHub.cli`) und warte, bis ich "fertig" sage.
+1. Hol das System über meinen Mitglieder-Zugang aus der SKAILE Academy nach `~/Documents/motion-studio`. Den Download von https://systeme.skaile.de erlaube ich dir ausdrücklich.
+   - Leg einen neuen, leeren Hilfsordner an (Mac: `mktemp -d`, Windows: ein neuer Ordner unter `$env:TEMP`), wechsel hinein und lad das Paket: `curl -sSL -w "%{http_code}" -H "X-Skaile-Zugang: {{ZUGANG_COMMUNITY}}" -o "motion-studio.zip" https://systeme.skaile.de/v1/motion-studio.zip` (Windows: `curl.exe` statt `curl`).
+   - Gibt der Befehl nicht `200` aus, steht in `motion-studio.zip` ein kurzer Text. Zeig ihn mir wörtlich, lösch den Hilfsordner und hör hier auf, ohne sonst etwas zu ändern.
+   - Entpack das Paket im Hilfsordner mit `tar -xf "motion-studio.zip"` (Windows: das tar von Windows, `& "$env:SystemRoot\System32\tar.exe"`). Darin liegt genau ein Ordner, sein Name ist egal. Das ist das System. Liegt dort etwas anderes, brich ab und sag es mir.
+   - Gibt es `~/Documents/motion-studio` noch nicht, kopier diesen Ordner dorthin. Gibt es ihn schon (auch als alten Git-Klon), kopier seinen Inhalt darüber: Dateien aus dem Paket ersetzen die alten, meine eigenen Dateien bleiben liegen.
+   - Leg den Zugang aus dem Befehl (alles nach `X-Skaile-Zugang: `) als einzige Zeile in `~/.skaile/zugang` ab (Windows: `%USERPROFILE%\.skaile\zugang`, Mac danach `chmod 600`), damit spätere Updates ihn finden. Lösch dann den Hilfsordner.
+   - Fehlt git (das Setup braucht es später für die HyperFrames-Skills), sag mir, wie ich es installiere (Mac: `xcode-select --install`, Windows: `winget install -e --id Git.Git`), und warte. Unter Windows sag mir nach der Installation: „Starte Claude Code im selben Ordner neu, hol diesen Chat mit /resume zurück und schreib ‚weiter‘.“ Erst dann findet Claude Code git.
 2. Frag mich EINE Sache: Wo soll mein Arbeitsordner liegen? Vorschlag: `~/MotionStudio`. Dort landen meine Kanäle, Folgen und Sounds.
 3. Führ im Repo `./install.sh --arbeit <mein Arbeitsordner>` aus. Unter Windows immer im Bash-Werkzeug (Git Bash), nie in PowerShell, das gilt auch für jeden `ms`-Befehl.
    - Läuft es durch: gut.

@@ -57,8 +57,10 @@ Kopier den Block aus [SETUP-PROMPT.md](SETUP-PROMPT.md) in Claude Code. Er insta
 
 Von Hand:
 ```
-git clone https://github.com/sebaskauf/motion-studio.git ~/Documents/motion-studio
-cd ~/Documents/motion-studio
+# Nur mit deinem Mitglieder-Zugang aus der SKAILE Academy (steht im Setup-Prompt):
+mkdir -p ~/Documents/motion-studio && cd ~/Documents/motion-studio
+curl -sSL -w "%{http_code}\n" -H "X-Skaile-Zugang: $(cat ~/.skaile/zugang)" -o paket.zip https://systeme.skaile.de/v1/motion-studio.zip
+tar -xf paket.zip --strip-components=1 && rm paket.zip
 ./install.sh                          # oder: ./install.sh --arbeit ~/MeinOrdner
 ~/.claude/motion-studio/ms check      # was fehlt noch?
 cd ~/MotionStudio && claude --agent motion-regie --model opusplan   # im Arbeitsordner, Regie als Hauptsitzung
@@ -67,7 +69,7 @@ Starte immer mit `claude --agent motion-regie`: So ist die Regie die Hauptsitzun
 Die Knöpfe im Dashboard starten genauso.
 Dann zum Beispiel: „Richte Motion-Studio mit mir ein“, „Lern den Kanal @vorbild“, „Leg meine Ideenliste an“, „Bau die nächste Folge“, „Richte das Posten ein“, „Was ist offen?“.
 
-Update: `git pull && ./install.sh`. Dein Profil, Lernlog, Arbeitsordner, Python-Umgebung und Modelle bleiben stehen.
+Update: `~/.claude/motion-studio/ms update` (holt die neue Fassung über deinen Mitglieder-Zugang aus `~/.skaile/zugang` und installiert sie). Dein Profil, Lernlog, Arbeitsordner, Python-Umgebung und Modelle bleiben stehen.
 
 ## Dashboard
 
