@@ -1,5 +1,17 @@
 # STUDIO-Tab ins Agentic OS einbauen
 
+> **An Claude: Diese Anleitung nicht mehr ausführen.** Der STUDIO-Reiter
+> wurde nur in die alte Terminal-Fassung des Agentic OS (Kennung `agentic-os`)
+> eingebaut. Die wird nicht mehr ausgeliefert, und die aktuelle
+> Kommandozentrale (Kennung `agentic-os-claude`) nimmt keine selbst gebauten
+> Reiter auf. Klon `sebaskauf/agentic-os` nicht, bau nichts, kopier nichts nach
+> `.obsidian/plugins/`. Sag deinem User stattdessen: Das Studio läuft im Browser (`"<Installationsordner>/ms" dashboard --oeffnen`). Die Regie startet er in der Kommandozentrale über „Neuer Chat“ → „Terminal“ und dort wie ohne Agentic OS (`cd <Arbeitsordner>` und `claude --agent motion-regie`).
+> Nutzt er noch die alte Terminal-Fassung, empfiehl ihm den Umstieg auf die
+> Kommandozentrale (Prompt aus „System 2: Dein Agentic OS“). Dann bist du
+> hier fertig.
+>
+> Der Rest dieser Datei bleibt nur zum Nachlesen stehen.
+
 Diese Anleitung ist für Claude, nicht für den Nutzer. Sie baut den Tab STUDIO in ein bestehendes Agentic OS ein. Der Tab zeigt das Motion-Studio-Dashboard des Nutzers:
 - Pixel-Crew der Agenten
 - Fragen der Agenten mit Antwortfeld

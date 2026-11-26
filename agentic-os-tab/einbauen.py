@@ -153,7 +153,20 @@ def app_patchen(app: str) -> str:
     return app
 
 
+STILLGELEGT = (
+    'NICHT MEHR NÖTIG: Den STUDIO-Tab gibt es nur in der alten Terminal-Fassung des Agentic OS, '
+    'und die wird nicht mehr ausgeliefert. Die Kommandozentrale (Agentic OS, Kennung agentic-os-claude) '
+    'nimmt keine selbst gebauten Tabs auf. Hier wird nichts geklont, gebaut oder kopiert. '
+    'Das Studio läuft im Browser: "<Installationsordner>/ms" dashboard --oeffnen. '
+    'Diesen Schritt überspringen.'
+)
+
+
 def main() -> None:
+    # Seit 26.11.2026 stillgelegt: Ein Einbau würde die alte Terminal-Fassung aus dem Quellcode neu bauen.
+    if os.environ.get('MOTION_STUDIO_TAB_ALT') != '1':
+        sag(STILLGELEGT)
+        sys.exit(0)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--vault')
     ap.add_argument('--quelle', default=str(Path.home() / 'Documents/Projects/agentic-os'))

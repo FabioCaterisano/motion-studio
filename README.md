@@ -76,6 +76,8 @@ Update: `git pull && ./install.sh`. Dein Profil, Lernlog, Arbeitsordner, Python-
 ```
 Öffnet http://127.0.0.1:8777: alle Folgen als Karten von Idee bis Gepostet, was die Agenten gerade tun, Vorrat mit Posten-Knopf,
 Ideenliste, Tagesbau mit Wochenbalken, Fehler rot, Knöpfe für feste Aufträge. Läuft nur auf deinem Rechner.
+Auch mit der Kommandozentrale (Agentic OS) läuft das Studio im Browser, am Plugin wird nichts eingebaut. Der alte STUDIO-Tab in
+`agentic-os-tab/` war nur für die Terminal-Fassung und wird nicht mehr eingebaut.
 
 ## Ordner
 

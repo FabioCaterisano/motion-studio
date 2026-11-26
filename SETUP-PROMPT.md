@@ -3,8 +3,7 @@
 Kopier den ganzen Block unter der Linie und füg ihn in Claude Code ein.
 Rechne mit 20 bis 60 Minuten, je nachdem, wie viel auf deinem Rechner schon installiert ist.
 Das Setup selbst kostet nichts. Bezahlte Dienste verbindest du nur, wenn du willst.
-Voraussetzung: Claude Code läuft. Hast du das Agentic OS, baut das Setup am Ende den Tab STUDIO hinein (Mac und Windows).
-Starte den Prompt am besten in einem normalen Terminal, nicht in einem Agentic-OS-Terminal: Beim letzten Schritt lädt Obsidian neu.
+Voraussetzung: Claude Code läuft. Das Studio läuft im Browser, auch wenn du mit der Kommandozentrale (Agentic OS) arbeitest. Am Plugin wird nichts eingebaut.
 
 ---
 
@@ -46,13 +45,10 @@ Danach:
 3. Zeig mir `ms autopilot` als Beleg.
 4. Sag mir: Eingeschaltet wird der Tagesbau erst, wenn mein erster Kanal fertig gelernt ist. Das geht im Studio mit dem Schalter „Tagesbau“ oder mit `ms autopilot an --kanal <slug>`. Läuft er, sehe ich im Studio jeden Agenten als Pixel-Figur bei der Arbeit und kann seine Fragen dort beantworten (Mac. Unter Windows steht die Frage im Studio, beantworten tust du sie in der Regie mit „Mach weiter“).
 
-SCHRITT 4: STUDIO IM AGENTIC OS (nur wenn ich das Agentic OS nutze)
-Das Studio ist mein Dashboard: Pixel-Crew der Agenten, Fragen mit Antwortfeld, Tagesbau-Schalter, Sendeplan und Zahlen.
-1. Prüfen, ändert nichts: `python3 ~/Documents/motion-studio/agentic-os-tab/einbauen.py --pruefen`. Unter Windows `py -3` statt `python3`, der Pfad bleibt `~/Documents/motion-studio/…` (Claude Code nutzt dort Git Bash).
-   - Kein Agentic OS gefunden: Den Schritt überspringen. Das Studio geht auch im Browser: `ms dashboard --oeffnen`.
-2. Lies `~/Documents/motion-studio/agentic-os-tab/EINBAU.md` komplett. Halte dich an die Exit-Codes dort.
-3. Sag mir vorher, dass Obsidian danach neu laden muss und sich dabei offene Agentic-OS-Terminals schließen. Erst nach meinem Ja: `python3 ~/Documents/motion-studio/agentic-os-tab/einbauen.py` (bei mehreren Vaults mit `--vault <pfad>`).
-4. Liefert das Skript eine ENTSCHEIDUNG (mehrere Vaults, fehlende Tabs, Version), frag mich genau das. Rate nicht und bau nichts am Vault von Hand.
+SCHRITT 4: STUDIO ÖFFNEN
+Das Studio ist mein Dashboard: Pixel-Crew der Agenten, Fragen mit Antwortfeld, Tagesbau-Schalter, Sendeplan und Zahlen. Es läuft im Browser.
+1. Öffne es mit `"<Installationsordner>/ms" dashboard --oeffnen` und sag mir die Adresse.
+2. Bau keinen Tab in die Kommandozentrale oder ein anderes Agentic OS ein, auch nicht mit `agentic-os-tab/einbauen.py`. Den STUDIO-Tab gibt es nur in der alten Terminal-Fassung, und die wird nicht mehr ausgeliefert. Hab ich die noch, sag mir in einem Satz, dass ich auf die Kommandozentrale umsteigen sollte (Prompt aus „System 2: Dein Agentic OS“).
 
 SCHRITT 5: ABSCHLUSS
 1. Zeig mir als Beleg `"<Installationsordner>/ms" check --stufe alle` und eine kurze Übersicht:
@@ -63,9 +59,8 @@ SCHRITT 5: ABSCHLUSS
    - KI-Pakete ja/nein
    - verbundene Dienste
    - Tagesbau eingestellt (Zahl pro Tag, Zeitplan ja/nein)
-   - Studio-Tab im Agentic OS ja/nein
 2. Schreib mir zum Schluss eine kurze Rückmeldung zum Weiterleiten an Sebastian: mein System, welche Stufen ok sind, und alles, was gehakt hat (Befehl, genaue Fehlermeldung, wie es gelöst wurde). Höchstens 10 Zeilen, ohne Schlüssel oder Passwörter.
-3. Sag mir, wie ich die Regie ab jetzt starte. Mit Agentic OS: nach dem Neuladen (Punkt 5) unter Plus die Motion Regie anklicken. Ohne Agentic OS: Claude Code einmal neu starten, und zwar im Arbeitsordner mit der Regie als Hauptsitzung (so gelten die erlaubten Befehle, und die Regie kann Analyse, Bauer und Prüfer starten):
+3. Sag mir, wie ich die Regie ab jetzt starte: im Arbeitsordner mit der Regie als Hauptsitzung (so gelten die erlaubten Befehle, und die Regie kann Analyse, Bauer und Prüfer starten). In der Kommandozentrale (Agentic OS) geht das über „Neuer Chat“ → „Terminal“, dort dieselben Befehle wie hier. Ohne Kommandozentrale Claude Code einmal neu starten, so:
    - Mac/Linux: `cd <Arbeitsordner> && claude --agent motion-regie --model opusplan`
    - Windows PowerShell: `cd <Arbeitsordner>; claude --agent motion-regie --model opusplan`
    - `--model opusplan` heißt: Opus, wenn geplant wird (Plan-Modus: Shift+Tab drücken, bis „plan mode on“ unten steht), sonst Sonnet. Wer immer sein Standardmodell will, lässt es weg.
@@ -80,4 +75,3 @@ SCHRITT 5: ABSCHLUSS
    - "Bau die nächste Folge"
    - "Was ist offen?"
    - "Zeig mir das Dashboard"
-5. Ganz zum Schluss, nachdem ich alles oben gelesen habe: Hast du den Studio-Tab eingebaut, lade ich Obsidian neu (Mac Cmd+R, Windows Strg+R), dann ist oben der Tab STUDIO da.
