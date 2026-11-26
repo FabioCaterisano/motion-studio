@@ -284,7 +284,7 @@ fi
 
 # ---------------------------------------------------------------- config.json im HEIM (Rest bleibt erhalten)
 C_ARBEIT="$A_AUSSEN"; C_CFG="$(aussen "$CFG")"; C_REPO="$(aussen "$REPO")"
-VER="$(git -C "$REPO" log -1 --format='%h vom %cs' 2>/dev/null)"   # zeigt das Studio im Menü „⋯“
+VER="$(git -C "$REPO" log -1 --format='%h vom %cs' 2>/dev/null || true)"   # zeigt das Studio im Menü „⋯“ (|| true: ohne .git bricht set -e sonst ab)
 [ -n "$VER" ] || VER="$(head -n 1 "$REPO/.skaile-stand" 2>/dev/null)"   # Download über den Mitglieder-Zugang (ms update) statt Git-Klon
 if [ -n "$PY" ]; then
   MS_C="$HEIM/config.json" MS_A="$C_ARBEIT" MS_K="$C_CFG" MS_R="$C_REPO" MS_V="$VER" "$PY" - <<'PYEOF'
