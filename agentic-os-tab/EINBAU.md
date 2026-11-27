@@ -50,7 +50,7 @@ heißt: erst `install.sh` aus SCHRITT 1 des Setups.
 
 Zeig ihm die angezeigte Datei und sag ihm genau zwei Sätze:
 
-1. Der Reiter „Studio“ erscheint sofort in deiner Kommandozentrale und zeigt dein Studio mit der Pixel-Crew, die Regie erreichst du über die Chat-Leiste unten.
+1. Der Reiter „Studio“ erscheint sofort in deiner Kommandozentrale und zeigt dein Studio mit der Pixel-Crew, die Regie erreichst du dort über den Knopf „Regie-Chat“.
 2. Siehst du ihn nicht, hast du eine Kommandozentrale vor Version 0.6.0: Schick den Kommandozentrale-Prompt einmal neu (System 2: Dein Agentic OS bzw. Phase 4 · 3. Deine Kommandozentrale), deine Daten bleiben erhalten.
 
 Fertig. Mehr ist hier nicht zu tun.
