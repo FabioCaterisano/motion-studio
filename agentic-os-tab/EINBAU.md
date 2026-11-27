@@ -59,8 +59,9 @@ Fertig. Mehr ist hier nicht zu tun.
 
 - Ohne Kommandozentrale läuft das Studio wie immer im Browser:
   `"<Installationsordner>/ms" dashboard --oeffnen`.
-- Abmelden: `python3 "$REPO/agentic-os-tab/einbauen.py" --abmelden`, dann verschwindet der Reiter.
-- Prüfen ohne zu schreiben: `--pruefen`. Selbsttest des Skripts: `--selbsttest`.
+- Abmelden: `python3 "$REPO/agentic-os-tab/einbauen.py" --zurueck` (gleich: `--abmelden`), dann verschwindet der Reiter. Alte `main.js`-Sicherungen eines früheren Einbaus nennt das Skript nur, es spielt nichts zurück.
+- Prüfen ohne zu schreiben: `--pruefen` (immer Exit 0). Selbsttest des Skripts: `--selbsttest`.
+- Alte Aufrufe aus früheren Prompts (`--vault <pfad>`, `--quelle`, `--trocken`) laufen weiter: Der Schalter wird ignoriert, es wird nur angemeldet.
 - Die Ansicht selbst steckt fest in der Kommandozentrale. Die früheren
   Quelltexte für die alte Terminal-Fassung (Kennung `agentic-os`) liegen nur
   noch in der Git-Historie dieses Repos und werden nicht mehr eingebaut. Wer
