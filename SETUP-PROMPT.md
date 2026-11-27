@@ -3,7 +3,7 @@
 Kopier den ganzen Block unter der Linie und füg ihn in Claude Code ein.
 Rechne mit 20 bis 60 Minuten, je nachdem, wie viel auf deinem Rechner schon installiert ist.
 Das Setup selbst kostet nichts. Bezahlte Dienste verbindest du nur, wenn du willst.
-Voraussetzung: Claude Code läuft. Das Studio läuft im Browser, auch wenn du mit der Kommandozentrale (Agentic OS) arbeitest. Am Plugin wird nichts eingebaut.
+Voraussetzung: Claude Code läuft. Arbeitest du mit der Kommandozentrale (Agentic OS), erscheint das Studio dort als Reiter „Studio“. Am Plugin wird dafür nichts eingebaut.
 
 ---
 
@@ -51,10 +51,10 @@ Danach:
 3. Zeig mir `ms autopilot` als Beleg.
 4. Sag mir: Eingeschaltet wird der Tagesbau erst, wenn mein erster Kanal fertig gelernt ist. Das geht im Studio mit dem Schalter „Tagesbau“ oder mit `ms autopilot an --kanal <slug>`. Läuft er, sehe ich im Studio jeden Agenten als Pixel-Figur bei der Arbeit und kann seine Fragen dort beantworten (Mac. Unter Windows steht die Frage im Studio, beantworten tust du sie in der Regie mit „Mach weiter“).
 
-SCHRITT 4: STUDIO ÖFFNEN
-Das Studio ist mein Dashboard: Pixel-Crew der Agenten, Fragen mit Antwortfeld, Tagesbau-Schalter, Sendeplan und Zahlen. Es läuft im Browser.
-1. Öffne es mit `"<Installationsordner>/ms" dashboard --oeffnen` und sag mir die Adresse.
-2. Bau keinen Tab in die Kommandozentrale oder ein anderes Agentic OS ein, auch nicht mit `agentic-os-tab/einbauen.py`. Den STUDIO-Tab gibt es nur in der alten Terminal-Fassung, und die wird nicht mehr ausgeliefert. Hab ich die noch, sag mir in einem Satz, dass ich auf die Kommandozentrale umsteigen sollte (Prompt aus „System 2: Dein Agentic OS“).
+SCHRITT 4: STUDIO ALS REITER
+Das Studio ist mein Dashboard: Pixel-Crew der Agenten, Fragen mit Antwortfeld, Tagesbau-Schalter, Sendeplan und Zahlen. In der Kommandozentrale (Agentic OS) ist es der Reiter „Studio“, ohne Kommandozentrale läuft es im Browser.
+1. Lies `~/Documents/motion-studio/agentic-os-tab/EINBAU.md` und arbeite sie ab. Sie meldet das Studio für die Kommandozentrale an: nur eine kleine Datei in meinem Benutzerordner, am Plugin wird nichts geändert, nichts gebaut, Obsidian lädt nicht neu. Ohne Kommandozentrale schadet die Datei nicht.
+2. Nutze ich die Kommandozentrale nicht, öffne das Studio mit `"<Installationsordner>/ms" dashboard --oeffnen` und sag mir die Adresse. Hab ich noch die alte Terminal-Fassung, sag mir in einem Satz, dass der Reiter erst nach dem Umstieg auf die Kommandozentrale erscheint (Prompt aus „System 2: Dein Agentic OS“).
 
 SCHRITT 5: ABSCHLUSS
 1. Zeig mir als Beleg `"<Installationsordner>/ms" check --stufe alle` und eine kurze Übersicht:
@@ -65,8 +65,9 @@ SCHRITT 5: ABSCHLUSS
    - KI-Pakete ja/nein
    - verbundene Dienste
    - Tagesbau eingestellt (Zahl pro Tag, Zeitplan ja/nein)
+   - Reiter „Studio“ angemeldet ja/nein
 2. Schreib mir zum Schluss eine kurze Rückmeldung zum Weiterleiten an Sebastian: mein System, welche Stufen ok sind, und alles, was gehakt hat (Befehl, genaue Fehlermeldung, wie es gelöst wurde). Höchstens 10 Zeilen, ohne Schlüssel oder Passwörter.
-3. Sag mir, wie ich die Regie ab jetzt starte: im Arbeitsordner mit der Regie als Hauptsitzung (so gelten die erlaubten Befehle, und die Regie kann Analyse, Bauer und Prüfer starten). In der Kommandozentrale (Agentic OS) geht das über „Neuer Chat“ → „Terminal“, dort dieselben Befehle wie hier. Ohne Kommandozentrale Claude Code einmal neu starten, so:
+3. Sag mir, wie ich die Regie ab jetzt starte: im Arbeitsordner mit der Regie als Hauptsitzung (so gelten die erlaubten Befehle, und die Regie kann Analyse, Bauer und Prüfer starten). In der Kommandozentrale (Agentic OS) erreiche ich die Regie im Reiter „Studio“ über die Chat-Leiste unten, oder über „Neuer Chat“ → „Terminal“ mit denselben Befehlen wie hier. Ohne Kommandozentrale Claude Code einmal neu starten, so:
    - Mac/Linux: `cd <Arbeitsordner> && claude --agent motion-regie --model opusplan`
    - Windows PowerShell: `cd <Arbeitsordner>; claude --agent motion-regie --model opusplan`
    - `--model opusplan` heißt: Opus, wenn geplant wird (Plan-Modus: Shift+Tab drücken, bis „plan mode on“ unten steht), sonst Sonnet. Wer immer sein Standardmodell will, lässt es weg.

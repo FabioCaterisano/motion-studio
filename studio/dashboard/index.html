@@ -632,7 +632,7 @@ dialog::backdrop { background: var(--scrim); }
     <span class="tag bad">Offline</span>
     <h1>STUDIO erreicht seinen Server nicht.</h1>
     <p id="start-fehler-text">Ich versuche es alle 5 Sekunden neu.</p>
-    <p>Läuft er nicht mehr: im Terminal <code>ms dashboard</code> ausführen (in der Kommandozentrale über „Neuer Chat“ → „Terminal“). Nur der alte STUDIO-Tab der Terminal-Fassung startet ihn von selbst.</p>
+    <p>Läuft er nicht mehr: im Reiter „Studio“ der Kommandozentrale startet er von selbst, sonst im Terminal <code>ms dashboard</code> ausführen.</p>
     <button type="button" class="knopf" data-aktion="jetzt-versuchen">Jetzt versuchen</button>
   </div>
 
@@ -2394,7 +2394,7 @@ async function neustart() {
     await new Promise(res => setTimeout(res, 500));
   }
   neustartLaeuft = false;
-  toast('Der Server kommt nicht wieder hoch. Starte ihn mit „ms dashboard“ im Terminal neu.', 'fehler');
+  toast('Der Server kommt nicht wieder hoch. Im Reiter „Studio“ der Kommandozentrale startet er von selbst, sonst „ms dashboard“ im Terminal.', 'fehler');
   schleife();
 }
 function zuDenAgenten(name) {

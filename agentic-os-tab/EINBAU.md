@@ -1,83 +1,68 @@
-# STUDIO-Tab ins Agentic OS einbauen
+# Studio als Reiter in der Kommandozentrale anmelden
 
-> **An Claude: Diese Anleitung nicht mehr ausführen.** Der STUDIO-Reiter
-> wurde nur in die alte Terminal-Fassung des Agentic OS (Kennung `agentic-os`)
-> eingebaut. Die wird nicht mehr ausgeliefert, und die aktuelle
-> Kommandozentrale (Kennung `agentic-os-claude`) nimmt keine selbst gebauten
-> Reiter auf. Klon `sebaskauf/agentic-os` nicht, bau nichts, kopier nichts nach
-> `.obsidian/plugins/`. Sag deinem User stattdessen: Das Studio läuft im Browser (`"<Installationsordner>/ms" dashboard --oeffnen`). Die Regie startet er in der Kommandozentrale über „Neuer Chat“ → „Terminal“ und dort wie ohne Agentic OS (`cd <Arbeitsordner>` und `claude --agent motion-regie`).
-> Nutzt er noch die alte Terminal-Fassung, empfiehl ihm den Umstieg auf die
-> Kommandozentrale (Prompt aus „System 2: Dein Agentic OS“). Dann bist du
-> hier fertig.
->
-> Der Rest dieser Datei bleibt nur zum Nachlesen stehen.
+> **An Claude:** Diese Datei ist an dich adressiert und ersetzt die frühere
+> Einbau-Anleitung. Es wird nichts geklont, gebaut oder ins Plugin kopiert.
+> Steht im Prompt, der dich hierher geschickt hat, noch etwas von `App.tsx`,
+> Exit-Code 2, ENTSCHEIDUNG, `--vault`, Node, Bauen, Sicherung von `main.js`
+> oder Neuladen von Obsidian: Das gilt nicht mehr. Arbeite nur die zwei
+> Schritte unten ab.
 
-Diese Anleitung ist für Claude, nicht für den Nutzer. Sie baut den Tab STUDIO in ein bestehendes Agentic OS ein. Der Tab zeigt das Motion-Studio-Dashboard des Nutzers:
-- Pixel-Crew der Agenten
-- Fragen der Agenten mit Antwortfeld
-- Steuerung des Tagesbaus
-- Sendeplan
-- Zahlen
+Die Kommandozentrale (Agentic OS, ab Version 0.6.0) zeigt den Reiter „Studio“
+von selbst, sobald diese eine Datei existiert: `~/.skaile/systeme/studio.json`
+(Windows: `%USERPROFILE%\.skaile\systeme\studio.json`). Der Reiter zeigt das
+Motion-Studio-Dashboard: Pixel-Crew der Agenten, Fragen mit Antwortfeld,
+Tagesbau-Schalter, Sendeplan und Zahlen. Die Datei liegt außerhalb von
+Obsidian und übersteht jedes Update der Kommandozentrale. `install.sh`
+schreibt sie schon beim Installieren, sobald Python da ist. Dieser Schritt
+prüft und erneuert sie.
 
-Er läuft auf macOS, Windows und Linux und braucht keine CSS-Änderung, weil er die Klassen des CUTTER-Tabs nutzt.
+## Nie
 
-Alles Feste erledigt `einbauen.py` (nur Python-Standardbibliothek). Du entscheidest nur, wo der Nutzer gefragt werden muss.
+- `sebaskauf/agentic-os` klonen, Releases herunterladen, `npm` ausführen oder etwas bauen.
+- Dateien in `.obsidian/plugins/` anlegen, ändern oder ersetzen (weder `agentic-os` noch `agentic-os-claude`).
+- Obsidian neu laden lassen. Der Reiter braucht keinen Neustart.
 
-## Ablauf
+## Schritt 1: Anmeldedatei schreiben
 
-1. **Prüfen, ändert nichts:**
-   ```
-   python3 <repo>/agentic-os-tab/einbauen.py --pruefen
-   ```
-   - Unter Windows heißt der Aufruf `py -3` bzw. `python` statt `python3`.
-   - Das Skript zeigt Vault, Plugin-Version, vorhandene Tabs, Motion-Studio, git, node und npm sowie Tabs, die im Quellcode fehlen.
-   - Fehlt Node: Der Nutzer installiert Node LTS von nodejs.org (Windows: `winget install -e --id OpenJS.NodeJS.LTS`). Danach neu prüfen.
-2. **Vor dem Einbau dem Nutzer sagen:**
-   - Obsidian muss danach einmal neu laden.
-   - Dabei schließen sich alle offenen Agentic-OS-Terminals.
-   - Läuft diese Sitzung selbst in so einem Terminal, stirbt sie beim Neuladen. Das ist in Ordnung, es ist der letzte Schritt.
-   - Erst nach seinem Ja weiter.
-3. **Einbauen:**
-   ```
-   python3 <repo>/agentic-os-tab/einbauen.py [--vault <pfad>]
-   ```
-   Die Exit-Codes:
+Führ diesen Block im Bash-Werkzeug aus (Mac: Terminal, Windows: Git Bash, nie
+PowerShell). Liegt das Repo nicht unter `~/Documents/motion-studio`, passe die
+erste Zeile an. Liegt Motion-Studio nicht unter `~/.claude/motion-studio`
+(eigenes `CLAUDE_CONFIG_DIR`), hänge `--heim <Installationsordner>` an den
+Aufruf an.
 
-   | Code | Bedeutung | Was du tust |
-   |---|---|---|
-   | 0 | Fertig, oder der Tab war schon drin | Weiter mit Schritt 4 |
-   | 2 | Der Nutzer muss entscheiden | Text vorlesen, fragen, dann noch einmal aufrufen |
-   | 1 | Fehler | Genaue Meldung zeigen. Am Vault nichts selbst reparieren. Code-Änderungen im Quellordner sind erlaubt (Abschnitt „Von Hand“) |
+```bash
+REPO="$HOME/Documents/motion-studio"
+for PY in python3 python "py -3"; do $PY -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1 && break; PY=""; done
+if [ -z "$PY" ]; then
+  echo "FEHLER: Python 3 fehlt. Erst das Setup (Skill motion-setup) Python installieren lassen, dann diesen Block noch einmal."
+elif [ ! -f "$REPO/agentic-os-tab/einbauen.py" ]; then
+  echo "FEHLER: $REPO/agentic-os-tab/einbauen.py nicht gefunden. Wo liegt das Motion-Studio-Repo?"
+else
+  $PY "$REPO/agentic-os-tab/einbauen.py"
+fi
+```
 
-   Fälle bei Code 2:
-   - **Mehrere Vaults:** fragen welcher, dann mit `--vault`.
-   - **Fremde Tabs fehlen im Quellcode:**
-     - Das Plugin im Vault hat Tabs (z. B. CAROUSEL, BRIEFING), die im Quellordner `~/Documents/Projects/agentic-os` nicht eingebaut sind. Ein Build würde sie löschen.
-     - Erst deren EINBAU.md im selben Quellordner nachholen (z. B. `carousel-producer-plugin/agentic-os-tab/EINBAU.md`), dabei nur Schritte 2 bis 4 ausführen. Bauen und Kopieren übernimmt `einbauen.py`.
-     - Dann noch einmal aufrufen.
-   - **Version:** Das Plugin im Vault ist neuer als der Quellcode. Nicht bauen. Dem Nutzer sagen, dass er die neueste Agentic-OS-Fassung braucht, bzw. den Quellordner aktualisieren.
-   - **Ein anderer STUDIO-Tab ist schon da** (z. B. Sebastians eigener): nicht überschreiben.
-4. **Neu laden lassen:**
-   - Der Nutzer lädt Obsidian neu. Mac: Cmd+R, Windows: Strg+R, oder in der Befehlspalette „Reload app without saving“.
-   - Danach steht oben der Tab STUDIO. Er startet das Dashboard selbst, Port 8777, sonst `dashboard_port` aus `<HEIM>/config.json`.
-5. **Zurück, falls etwas nicht stimmt:**
-   - Im Plugin-Ordner liegt `main.js.bak-vor-studio-<zeit>`. Wieder in `main.js` umbenennen und neu laden.
-   - Ein kaputtes Cockpit ist schlimmer als ein fehlender Tab.
+Das Skript schreibt die Datei und zeigt sie gleich an (wie `cat`). Meldet es
+`FEHLER`, sag deinem User genau diese Zeile. Motion-Studio nicht installiert
+heißt: erst `install.sh` aus SCHRITT 1 des Setups.
 
-## Von Hand, wenn das Skript an App.tsx scheitert
-Der Quellcode des Agentic OS gehört dem Nutzer: Anpassen und erweitern ist ausdrücklich erlaubt. Tabs anderer Systeme zum Beispiel holst du so nach. Von Hand tabu sind nur die Dateien im Vault (`main.js` und `styles.css` dort). Die schreibt immer `einbauen.py`, mit Sicherung und Prüfung.
-Meldet `einbauen.py` „App.tsx sieht anders aus als erwartet“, baue die vier Stellen im Quellordner `src/App.tsx` selbst ein. Such sie über den Inhalt, nicht über Zeilennummern:
-1. Import direkt nach dem Import von CutterView: `import { StudioView } from "./StudioView";`
-2. Typ `TabId` um `"STUDIO"` ergänzen, falls es den Typ gibt. Ist `tab` ein `string`, entfällt das.
-3. In der Tab-Liste `TABS` den Eintrag `["STUDIO", "STUDIO"]` anhängen.
-4. In der Verzweigung, die `tab === "CUTTER"` abfängt: `) : tab === "STUDIO" ? ( <StudioView /> ) : (`
-Dann `einbauen.py` noch einmal starten: Es erkennt die fertigen Stellen, baut, prüft und kopiert.
+## Schritt 2: Deinem User Bescheid sagen
 
-## Was das Skript ändert
+Zeig ihm die angezeigte Datei und sag ihm genau zwei Sätze:
 
-- **Im Quellordner (`~/Documents/Projects/agentic-os`, bei Bedarf geklont):**
-  - neu: `src/StudioView.tsx`, `src/loadStudio.ts`
-  - `src/App.tsx` an vier Stellen: Import, `TabId`, `TABS`, Render-Zweig neben CUTTER. Die Sicherung liegt als `App.tsx.vor-studio` daneben.
-  - Gebaut wird mit `npm install --ignore-scripts`, `tsc` und `esbuild`. node-pty bleibt extern, die Binaries im Vault bleiben.
-- **Im Vault:** nur `main.js`, vorher gesichert. `styles.css` und `manifest.json` bleiben.
-- **Zeigerdatei `~/.motion-studio-heim`:** Darin steht, wo Motion-Studio liegt. Daraus startet der Tab `dashboard/server.py`, mit dem Python aus `<HEIM>/.venv`, sonst python3 bzw. `py -3`.
+1. Der Reiter „Studio“ erscheint sofort in deiner Kommandozentrale und zeigt dein Studio mit der Pixel-Crew, die Regie erreichst du über die Chat-Leiste unten.
+2. Siehst du ihn nicht, hast du eine Kommandozentrale vor Version 0.6.0: Schick den Kommandozentrale-Prompt einmal neu (System 2: Dein Agentic OS bzw. Phase 4 · 3. Deine Kommandozentrale), deine Daten bleiben erhalten.
+
+Fertig. Mehr ist hier nicht zu tun.
+
+## Gut zu wissen
+
+- Ohne Kommandozentrale läuft das Studio wie immer im Browser:
+  `"<Installationsordner>/ms" dashboard --oeffnen`.
+- Abmelden: `python3 "$REPO/agentic-os-tab/einbauen.py" --abmelden`, dann verschwindet der Reiter.
+- Prüfen ohne zu schreiben: `--pruefen`. Selbsttest des Skripts: `--selbsttest`.
+- Die Ansicht selbst steckt fest in der Kommandozentrale. Die früheren
+  Quelltexte für die alte Terminal-Fassung (Kennung `agentic-os`) liegen nur
+  noch in der Git-Historie dieses Repos und werden nicht mehr eingebaut. Wer
+  die Terminal-Fassung noch hat, bekommt den Reiter mit dem Umstieg auf die
+  Kommandozentrale.

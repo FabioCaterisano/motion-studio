@@ -78,8 +78,8 @@ Update: `~/.claude/motion-studio/ms update` (holt die neue Fassung über deinen 
 ```
 Öffnet http://127.0.0.1:8777: alle Folgen als Karten von Idee bis Gepostet, was die Agenten gerade tun, Vorrat mit Posten-Knopf,
 Ideenliste, Tagesbau mit Wochenbalken, Fehler rot, Knöpfe für feste Aufträge. Läuft nur auf deinem Rechner.
-Auch mit der Kommandozentrale (Agentic OS) läuft das Studio im Browser, am Plugin wird nichts eingebaut. Der alte STUDIO-Tab in
-`agentic-os-tab/` war nur für die Terminal-Fassung und wird nicht mehr eingebaut.
+Mit der Kommandozentrale (Agentic OS, ab 0.6.0) ist das Studio dort der Reiter „Studio“. Dafür legt die Installation nur eine kleine
+Anmeldedatei an (`~/.skaile/systeme/studio.json`), am Plugin wird nichts eingebaut: [`agentic-os-tab/EINBAU.md`](agentic-os-tab/EINBAU.md).
 
 ## Ordner
 
