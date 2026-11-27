@@ -318,6 +318,17 @@ else
   [ -n "$VER" ] && setze version "$VER"
 fi
 
+# ---------------------------------------------------------------- Reiter „Studio“ in der Kommandozentrale anmelden
+# Eine Datei in ~/.skaile/systeme/ (Windows %USERPROFILE%), am Plugin wird nichts geändert. Ohne Python holt das Setup es später nach.
+REITER=""
+if [ -n "$PY" ] && [ -f "$REPO/agentic-os-tab/einbauen.py" ]; then
+  if REITER_AUS="$("$PY" "$REPO/agentic-os-tab/einbauen.py" --heim "$(aussen "$HEIM")" 2>&1)"; then
+    REITER="$(printf '%s\n' "$REITER_AUS" | sed -n 's/^Angemeldet: //p' | head -1)"
+  else
+    echo "HINWEIS: Reiter für die Kommandozentrale nicht angemeldet: $(printf '%s' "$REITER_AUS" | tail -1)"
+  fi
+fi
+
 # ---------------------------------------------------------------- Laufendes Studio auf die neue Version bringen
 # Ein Dashboard-Server aus der alten Installation liefert sonst die neue Seite mit altem Code aus (z. B. ohne Pixel-Crew).
 # Neustart über die Seite selbst (/api/neustart mit Sitzungs-Token, wie der Menüpunkt „Server neu starten“).
@@ -337,6 +348,7 @@ echo "  Agenten:       $(echo $AGENTEN | wc -w | tr -d ' ') in $CFG/agents ($(ec
 echo "  Skills:        $(echo $SKILLS | wc -w | tr -d ' ') in $CFG/skills"
 echo "  Werkzeuge:     $HEIM (Einstieg: $H_AUSSEN/ms)"
 [ -n "${STUDIO_NEU:-}" ] && echo "  $STUDIO_NEU"
+[ -n "$REITER" ] && echo "  Reiter:        angemeldet für die Kommandozentrale ($REITER)"
 echo "  Arbeitsordner: $A_AUSSEN"
 [ -n "$NEU_ANGELEGT" ] && echo "    neu angelegt:$NEU_ANGELEGT"
 [ -f "$ARBEIT/PROFIL.md" ] && ! echo "$NEU_ANGELEGT" | grep -q PROFIL && echo "    dein PROFIL.md und LERNLOG.md sind geblieben"
